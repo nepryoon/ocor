@@ -1,0 +1,34 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_weight_archive_extractor_version[campaign_result.json] __________
+reports/tests/test_qualifying_campaign_guard.py:2930: in test_weight_archive_extractor_version
+    weights.generate(metadata, archives)
+scripts/generate_campaign_weights.py:337: in generate
+    source, xml, result = aggregate_inputs(path, records[path.stem])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/generate_campaign_weights.py:242: in aggregate_inputs
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/zipfile/__init__.py:1354: in __init__
+    self._RealGetContents()
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/zipfile/__init__.py:1472: in _RealGetContents
+    raise NotImplementedError("zip file version %.1f" %
+E   NotImplementedError: zip file version 6.4
+____ test_weight_archive_extractor_version[runtime_junit_post_approval.xml] ____
+reports/tests/test_qualifying_campaign_guard.py:2930: in test_weight_archive_extractor_version
+    weights.generate(metadata, archives)
+scripts/generate_campaign_weights.py:337: in generate
+    source, xml, result = aggregate_inputs(path, records[path.stem])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/generate_campaign_weights.py:242: in aggregate_inputs
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/zipfile/__init__.py:1354: in __init__
+    self._RealGetContents()
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/zipfile/__init__.py:1472: in _RealGetContents
+    raise NotImplementedError("zip file version %.1f" %
+E   NotImplementedError: zip file version 6.4
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version[campaign_result.json]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version[runtime_junit_post_approval.xml]
+2 failed in 0.38s

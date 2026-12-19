@@ -40,6 +40,8 @@ from typing import Any
 
 from ocor_bootstrap_lib import BootstrapError, load_json, root, validate_locks
 
+CI_FUSEKI_IMAGE = "ocor/jena-fuseki:ci-6.2.0"
+
 PORTS = {
     "terminusdb": 6363,
     "typedb": 1729,
@@ -121,7 +123,10 @@ def lock_entry(services: list[dict[str, Any]], service_id: str) -> dict[str, Any
     return matches[0]
 
 
-def validate_running_and_pinned(inspection: dict[str, Any] | None, service: str, expected_image: str) -> list[str]:
+def validate_running_and_pinned(
+    inspection: dict[str, Any] | None, service: str, expected_image: str, *,
+    image_authority: str = "the exact services.lock.json entry",
+) -> list[str]:
     if inspection is None:
         return ["container not found"]
     errors: list[str] = []
@@ -133,7 +138,7 @@ def validate_running_and_pinned(inspection: dict[str, Any] | None, service: str,
     if state.get("Health", {}).get("Status") not in (None, "healthy"):
         errors.append(f"{service} container is not healthy")
     if inspection.get("Config", {}).get("Image") != expected_image:
-        errors.append(f"{service} running image differs from the exact services.lock.json entry")
+        errors.append(f"{service} running image differs from {image_authority}")
     bindings = inspection.get("NetworkSettings", {}).get("Ports", {}) or {}
     for group in bindings.values():
         for binding in group or []:
@@ -171,7 +176,9 @@ def check_terminusdb(repository: Path, services: list[dict[str, Any]], *, execut
     return ServiceHealth("terminusdb", ServiceStatus.READY, detail)
 
 
-def check_fuseki(repository: Path, services: list[dict[str, Any]], *, execute: bool) -> ServiceHealth:
+def check_fuseki(
+    repository: Path, services: list[dict[str, Any]], *, execute: bool, ci_stack: bool = False,
+) -> ServiceHealth:
     entry = lock_entry(services, "fuseki")
     # Fuseki is built locally (services.lock.json declares "build", not
     # "image"); the pinned artifact is the base image and Apache source
@@ -180,7 +187,12 @@ def check_fuseki(repository: Path, services: list[dict[str, Any]], *, execute: b
     # BuildKit's exported manifest digest is not reproducible byte-for-byte
     # across rebuilds of the same Dockerfile/source pair.
     inspection = docker_inspect("ocor-bootstrap-fuseki-1")
-    errors = validate_running_and_pinned(inspection, "fuseki", entry["build"]["output_image"])
+    if ci_stack:
+        errors = validate_running_and_pinned(
+            inspection, "fuseki", CI_FUSEKI_IMAGE, image_authority=f"the CI image {CI_FUSEKI_IMAGE}"
+        )
+    else:
+        errors = validate_running_and_pinned(inspection, "fuseki", entry["build"]["output_image"])
     if errors:
         status = ServiceStatus.NOT_PROVISIONED if inspection is None else ServiceStatus.DEGRADED
         return ServiceHealth("fuseki", status, {"errors": errors})
@@ -408,11 +420,13 @@ def check_seaweedfs(repository: Path, *, execute: bool) -> ServiceHealth:
     return ServiceHealth("seaweedfs", status, payload or {"stderr": stderr})
 
 
-def typed_health_checks(repository: Path, services: list[dict[str, Any]], *, execute: bool) -> list[ServiceHealth]:
+def typed_health_checks(
+    repository: Path, services: list[dict[str, Any]], *, execute: bool, ci_fuseki: bool = False,
+) -> list[ServiceHealth]:
     return [
         check_terminusdb(repository, services, execute=execute),
         check_typedb(repository),
-        check_fuseki(repository, services, execute=execute),
+        check_fuseki(repository, services, execute=execute, ci_stack=ci_fuseki),
         check_policy_identity(repository),
         check_openbao(repository),
         check_spire(repository),
@@ -453,7 +467,11 @@ def main() -> int:
     parser.add_argument("--typed", action="store_true", help="run typed per-service health checks (OCOR-DEV-0079)")
     parser.add_argument("--execute", action="store_true", help="also run the real negative/fail-closed probes")
     parser.add_argument("--timeout", type=float, default=3.0)
+    parser.add_argument("--expected-fuseki-image", choices=(CI_FUSEKI_IMAGE,),
+                        help="expect the image built by the disposable CI bootstrap in typed mode")
     args = parser.parse_args()
+    if args.expected_fuseki_image is not None and (not args.typed or args.manifest_only):
+        parser.error("--expected-fuseki-image requires the typed health check")
     try:
         repository = root()
         errors = validate_locks(repository)
@@ -464,7 +482,8 @@ def main() -> int:
             print(json.dumps({"status": "PASS", "service_count": len(services)}, indent=2, sort_keys=True))
             return 0
         if args.typed:
-            health = typed_health_checks(repository, services, execute=args.execute)
+            health = typed_health_checks(repository, services, execute=args.execute,
+                                         ci_fuseki=args.expected_fuseki_image is not None)
             status = "PASS" if all(item.status is ServiceStatus.READY for item in health) else "FAIL"
             print(json.dumps({"status": status, "services": [item.to_json() for item in health]}, indent=2, sort_keys=True))
             return 0 if status == "PASS" else 1

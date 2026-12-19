@@ -1,0 +1,126 @@
+......FFFF..............                                                 [100%]
+=================================== FAILURES ===================================
+__________ test_publication_private_until_atomic_replace[empty-False] __________
+reports/tests/test_qualifying_campaign_guard.py:3372: in test_publication_private_until_atomic_replace
+    rc = GUARD.main()
+         ^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1246: in main
+    return _campaign(args, output)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1287: in _campaign
+    result = _run_tests(args, output, Path(work), repository, suite_repository, required_modules)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1451: in _run_tests
+    _publish_report(repository, path, output)
+scripts/run_qualifying_campaign.py:1307: in _publish_report
+    os.replace(snapshot, output / source.name)
+reports/tests/test_qualifying_campaign_guard.py:3363: in publish
+    assert token.encode() not in Path(source).read_bytes()
+E   AssertionError: assert b'unit-private-value' not in b'unit-private-value'
+E    +  where b'unit-private-value' = <built-in method encode of str object at 0x769e7f615170>()
+E    +    where <built-in method encode of str object at 0x769e7f615170> = 'unit-private-value'.encode
+E    +  and   b'unit-private-value' = read_bytes()
+E    +    where read_bytes = PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until6/.campaign-zdrow05q/tmpkvu0c113/post_remediation_runtime.log').read_bytes
+E    +      where PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until6/.campaign-zdrow05q/tmpkvu0c113/post_remediation_runtime.log') = Path(PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until6/.campaign-zdrow05q/tmpkvu0c113/post_remediation_runtime.log'))
+__________ test_publication_private_until_atomic_replace[empty-True] ___________
+scripts/run_qualifying_campaign.py:1371: in _run_tests
+    raise CampaignError(f"pytest exit code {process.returncode}")
+E   ocor_campaign_guard.CampaignError: pytest exit code 1
+
+During handling of the above exception, another exception occurred:
+reports/tests/test_qualifying_campaign_guard.py:3363: in publish
+    assert token.encode() not in Path(source).read_bytes()
+E   AssertionError: assert b'unit-private-value' not in b'unit-private-value detail'
+E    +  where b'unit-private-value' = <built-in method encode of str object at 0x769e7f615170>()
+E    +    where <built-in method encode of str object at 0x769e7f615170> = 'unit-private-value'.encode
+E    +  and   b'unit-private-value detail' = read_bytes()
+E    +    where read_bytes = PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until7/.campaign-nlwmesl6/tmpe8pb2djx/kubernetes-diagnostics.log').read_bytes
+E    +      where PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until7/.campaign-nlwmesl6/tmpe8pb2djx/kubernetes-diagnostics.log') = Path(PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until7/.campaign-nlwmesl6/tmpe8pb2djx/kubernetes-diagnostics.log'))
+
+During handling of the above exception, another exception occurred:
+reports/tests/test_qualifying_campaign_guard.py:3372: in test_publication_private_until_atomic_replace
+    rc = GUARD.main()
+         ^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1246: in main
+    return _campaign(args, output)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1287: in _campaign
+    result = _run_tests(args, output, Path(work), repository, suite_repository, required_modules)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1451: in _run_tests
+    _publish_report(repository, path, output)
+scripts/run_qualifying_campaign.py:1307: in _publish_report
+    os.replace(snapshot, output / source.name)
+reports/tests/test_qualifying_campaign_guard.py:3363: in publish
+    assert token.encode() not in Path(source).read_bytes()
+E   AssertionError: assert b'unit-private-value' not in b'unit-private-value'
+E    +  where b'unit-private-value' = <built-in method encode of str object at 0x769e7f615170>()
+E    +    where <built-in method encode of str object at 0x769e7f615170> = 'unit-private-value'.encode
+E    +  and   b'unit-private-value' = read_bytes()
+E    +    where read_bytes = PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until7/.campaign-nlwmesl6/tmplisjzb3b/post_remediation_runtime.log').read_bytes
+E    +      where PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until7/.campaign-nlwmesl6/tmplisjzb3b/post_remediation_runtime.log') = Path(PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until7/.campaign-nlwmesl6/tmplisjzb3b/post_remediation_runtime.log'))
+_________ test_publication_private_until_atomic_replace[changed-False] _________
+reports/tests/test_qualifying_campaign_guard.py:3372: in test_publication_private_until_atomic_replace
+    rc = GUARD.main()
+         ^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1246: in main
+    return _campaign(args, output)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1287: in _campaign
+    result = _run_tests(args, output, Path(work), repository, suite_repository, required_modules)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1451: in _run_tests
+    _publish_report(repository, path, output)
+scripts/run_qualifying_campaign.py:1307: in _publish_report
+    os.replace(snapshot, output / source.name)
+reports/tests/test_qualifying_campaign_guard.py:3363: in publish
+    assert token.encode() not in Path(source).read_bytes()
+E   AssertionError: assert b'unit-private-value' not in b'unit-private-value'
+E    +  where b'unit-private-value' = <built-in method encode of str object at 0x769e7f615170>()
+E    +    where <built-in method encode of str object at 0x769e7f615170> = 'unit-private-value'.encode
+E    +  and   b'unit-private-value' = read_bytes()
+E    +    where read_bytes = PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until8/.campaign-gbq58h24/tmpy3icd5ft/post_remediation_runtime.log').read_bytes
+E    +      where PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until8/.campaign-gbq58h24/tmpy3icd5ft/post_remediation_runtime.log') = Path(PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until8/.campaign-gbq58h24/tmpy3icd5ft/post_remediation_runtime.log'))
+_________ test_publication_private_until_atomic_replace[changed-True] __________
+scripts/run_qualifying_campaign.py:1371: in _run_tests
+    raise CampaignError(f"pytest exit code {process.returncode}")
+E   ocor_campaign_guard.CampaignError: pytest exit code 1
+
+During handling of the above exception, another exception occurred:
+reports/tests/test_qualifying_campaign_guard.py:3363: in publish
+    assert token.encode() not in Path(source).read_bytes()
+E   AssertionError: assert b'unit-private-value' not in b'unit-private-value detail'
+E    +  where b'unit-private-value' = <built-in method encode of str object at 0x769e7f615170>()
+E    +    where <built-in method encode of str object at 0x769e7f615170> = 'unit-private-value'.encode
+E    +  and   b'unit-private-value detail' = read_bytes()
+E    +    where read_bytes = PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until9/.campaign-qvwew9vw/tmppbb4jw9i/kubernetes-diagnostics.log').read_bytes
+E    +      where PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until9/.campaign-qvwew9vw/tmppbb4jw9i/kubernetes-diagnostics.log') = Path(PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until9/.campaign-qvwew9vw/tmppbb4jw9i/kubernetes-diagnostics.log'))
+
+During handling of the above exception, another exception occurred:
+reports/tests/test_qualifying_campaign_guard.py:3372: in test_publication_private_until_atomic_replace
+    rc = GUARD.main()
+         ^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1246: in main
+    return _campaign(args, output)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1287: in _campaign
+    result = _run_tests(args, output, Path(work), repository, suite_repository, required_modules)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1451: in _run_tests
+    _publish_report(repository, path, output)
+scripts/run_qualifying_campaign.py:1307: in _publish_report
+    os.replace(snapshot, output / source.name)
+reports/tests/test_qualifying_campaign_guard.py:3363: in publish
+    assert token.encode() not in Path(source).read_bytes()
+E   AssertionError: assert b'unit-private-value' not in b'unit-private-value'
+E    +  where b'unit-private-value' = <built-in method encode of str object at 0x769e7f615170>()
+E    +    where <built-in method encode of str object at 0x769e7f615170> = 'unit-private-value'.encode
+E    +  and   b'unit-private-value' = read_bytes()
+E    +    where read_bytes = PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until9/.campaign-qvwew9vw/tmphevtju18/post_remediation_runtime.log').read_bytes
+E    +      where PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until9/.campaign-qvwew9vw/tmphevtju18/post_remediation_runtime.log') = Path(PosixPath('/tmp/pytest-of-luca/pytest-693/test_publication_private_until9/.campaign-qvwew9vw/tmphevtju18/post_remediation_runtime.log'))
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_publication_private_until_atomic_replace[empty-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_publication_private_until_atomic_replace[empty-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_publication_private_until_atomic_replace[changed-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_publication_private_until_atomic_replace[changed-True]
+4 failed, 20 passed, 673 deselected in 0.80s

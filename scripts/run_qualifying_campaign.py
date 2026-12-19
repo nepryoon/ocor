@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import heapq
 import json
+import math
 import shutil
 import os
 import re
@@ -20,14 +21,18 @@ import signal
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Mapping
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import generate_campaign_weights as weights
+import bootstrap_ci_environment as bootstrap_ci
 import observe_kind_teardown as kind_observer
 
 from bootstrap_ci_environment import SessionRecorder, collect_stack_diagnostics, redact, redact_campaign_log
@@ -52,17 +57,36 @@ HEALTH_SAMPLE_SECONDS = 5
 class HealthJournal:
     """Bounded, immediately redacted diagnostic data shared by observer threads."""
 
-    def __init__(self, output: Path, secrets: list[str], *, max_bytes: int = HEALTH_DATA_LIMIT):
+    def __init__(self, output: Path, secrets: list[str], *, max_bytes: int = HEALTH_DATA_LIMIT,
+                 source: tuple[Path, dict[str, str]] | None = None):
         self.path = output / "health-observer.jsonl"
         self.secrets = secrets
         self.max_bytes = max_bytes
         self.bytes_written = 0
         self.truncated = False
         self.lock = threading.Lock()
+        self.source = source
+        self.unavailable = threading.Event()
+
+    def available(self) -> bool:
+        # Latch a discrepancy. A later successful read cannot restore trust
+        # in a Docker response that was in flight at the time.
+        if self.source is not None and not self.unavailable.is_set():
+            try:
+                _check_inputs(*self.source)
+            except (OSError, ValueError, RuntimeError):
+                self.unavailable.set()
+        return not self.unavailable.is_set()
 
     def write(self, record: dict[str, Any]) -> None:
-        text = (json.dumps({"observed_unix_ns": time.time_ns(), **record}, sort_keys=True) + "\n")
-        data = redact(text, self.secrets).encode()
+        if not self.available():
+            return
+        # Redact before JSON escaping can split a credential across escape sequences.
+        safe = {key: redact(value, self.secrets) if isinstance(value, str) else value
+                for key, value in record.items()}
+        text = json.dumps({"observed_unix_ns": time.time_ns(), **safe}, sort_keys=True,
+                          ensure_ascii=False, allow_nan=False)
+        data = (redact(text, self.secrets) + "\n").encode()
         with self.lock:
             if self.bytes_written + len(data) > self.max_bytes:
                 self.truncated = True
@@ -70,6 +94,42 @@ class HealthJournal:
             with self.path.open("ab") as log:
                 log.write(data)
             self.bytes_written += len(data)
+
+
+def _release_diagnostic(process: subprocess.Popen[Any], *, observer: bool = False) -> list[str]:
+    """Bound retries even when the child disappears between polling and signalling."""
+    errors = []
+    try:
+        try:
+            if process.poll() is None:
+                if observer:
+                    process.terminate()
+                else:
+                    process.kill()
+        except (OSError, subprocess.SubprocessError) as exc:
+            errors.append(type(exc).__name__)
+        try:
+            process.wait(timeout=2 if observer else 1)
+        except (OSError, subprocess.SubprocessError) as exc:
+            errors.append(type(exc).__name__)
+            try:
+                if observer:
+                    os.killpg(process.pid, signal.SIGKILL)
+                else:
+                    process.kill()
+            except OSError as signal_error:
+                errors.append(type(signal_error).__name__)
+            try:
+                process.wait(timeout=1)
+            except (OSError, subprocess.SubprocessError) as wait_error:
+                errors.append(type(wait_error).__name__)
+    finally:
+        if not observer and process.stdout is not None:
+            try:
+                process.stdout.close()
+            except OSError as close_error:
+                errors.append(type(close_error).__name__)
+    return errors
 
 
 def health_command(command: list[str], *, timeout: float = 5, max_bytes: int = HEALTH_COMMAND_LIMIT) -> dict[str, Any]:
@@ -102,28 +162,42 @@ def health_command(command: list[str], *, timeout: float = 5, max_bytes: int = H
         result["error"] = str(exc)
     finally:
         if process is not None:
-            if process.poll() is None:
-                process.kill()
-            process.wait(timeout=1)
+            errors = _release_diagnostic(process)
+            if errors:
+                result["cleanup_errors"] = errors
+                result.setdefault("error", "COMMAND_CLEANUP")
             result["exit_code"] = process.returncode
-            if process.stdout is not None:
-                process.stdout.close()
-    result["output"] = data.decode(errors="replace")
+    try:
+        result["output"] = data.decode("utf-8")
+    except UnicodeError:
+        result["error"] = "INVALID_UTF8"
+    if result["exit_code"] != 0:
+        result.setdefault("error", "COMMAND_FAILED")
     return result
 
 
 def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
-    actor = event.get("Actor", {})
+    if not isinstance(event, dict):
+        journal.write({"kind": "observer_error", "error": "INVALID_EVENT"})
+        return
+    if event.get("Type") != "container" or event.get("Action") != "health_status: unhealthy":
+        return
+    actor = event.get("Actor")
+    if (not isinstance(actor, dict) or not isinstance(actor.get("Attributes"), dict)
+            or ("timeNano" in event and not _counter(event["timeNano"]))):
+        journal.write({"kind": "observer_error", "error": "INVALID_CONTAINER_EVENT"})
+        return
     attributes = actor.get("Attributes", {})
     name, identity = attributes.get("name", ""), actor.get("ID", "")
-    if (event.get("Type") != "container" or event.get("Action") != "health_status: unhealthy"
-            or not isinstance(name, str) or not re.fullmatch(r"ocor-poc-[A-Za-z0-9_.-]+", name)
+    if (not isinstance(name, str) or not re.fullmatch(r"ocor-poc-[A-Za-z0-9_.-]+", name)
             or not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity)):
         return
     # Persist the event first; inspect by immutable UUID before any slower logs
     # or stats. Do not read Env/configuration, which can contain credentials.
     journal.write({"kind": "unhealthy_event", "identity": identity, "name": name,
                    "docker_time_ns": event.get("timeNano")})
+    if not journal.available():
+        return
     health_state = health_command([
         "docker", "inspect", "--format", '{{json .State}} {{json .RestartCount}}', identity])
     journal.write({"kind": "docker_diagnostic", **health_state})
@@ -135,16 +209,20 @@ def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
             # Fixed PoC recipe uses this dedicated project's service name.
             commands.append(["docker", "inspect", "--format", '{{json .State}} {{json .RestartCount}}', f"ocor-bootstrap-{upstream}-1"])
             commands.append(["docker", "logs", "--timestamps", "--tail", "200", f"ocor-bootstrap-{upstream}-1"])
+    if not journal.available():
+        return
     stack = health_command(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"])
     ids = stack["output"].split()
-    if stack["exit_code"] == 0 and ids and all(re.fullmatch(r"[0-9a-f]{12,64}", value) for value in ids):
+    if (_complete_diagnostic(stack) and ids and len(ids) == len(set(ids)) and all(re.fullmatch(r"[0-9a-f]{12,64}", value) for value in ids)):
         commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity, *ids[:MANDATORY_CONTAINERS]])
     else:
-        journal.write({"kind": "stack_inventory", **stack})
+        journal.write({"kind": "stack_inventory", **stack, "inventory_error": "INVALID_STACK_INVENTORY"})
         commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity])
     # Capture the state immediately, before inventory/stats can delay it.
     relay_logs = {}
     for command in commands:
+        if not journal.available():
+            return
         diagnostic = health_command(command)
         journal.write({"kind": "docker_diagnostic", **diagnostic})
         if command[:2] == ["docker", "logs"] and command[-1] == identity:
@@ -152,6 +230,12 @@ def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
     journal.write({"kind": "unhealthy_classification", "identity": identity, "name": name,
                    "classification": classify_readiness_gate(name, health_state, relay_logs),
                    "affects_test_outcome": False})
+
+
+def _complete_diagnostic(record: dict[str, Any]) -> bool:
+    return (isinstance(record, dict) and type(record.get("exit_code")) is int
+            and record["exit_code"] == 0 and record.get("truncated") is False
+            and "error" not in record and isinstance(record.get("output"), str))
 
 
 def classify_readiness_gate(name: str, state: dict[str, Any], logs: dict[str, Any]) -> str:
@@ -162,32 +246,33 @@ def classify_readiness_gate(name: str, state: dict[str, Any], logs: dict[str, An
     Missing, truncated, malformed or contradictory diagnostics stay UNCLASSIFIED.
     This function is never consumed by a qualifying gate.
     """
-    if (not re.fullmatch(r"ocor-poc-.+-ocor-ops-[A-Za-z0-9_.-]+", name)
-            or state.get("exit_code") != 0 or logs.get("exit_code") != 0
-            or state.get("truncated") or logs.get("truncated")):
+    if (not isinstance(name, str) or not re.fullmatch(r"ocor-poc-.+-ocor-ops-[A-Za-z0-9_.-]+", name)
+            or not _complete_diagnostic(state) or not _complete_diagnostic(logs)):
         return "UNCLASSIFIED"
     try:
-        health, _ = json.JSONDecoder().raw_decode(state["output"])
+        # Docker template prints the JSON state and a separate restart count.
+        raw, count = state["output"].rstrip("\n").rsplit(" ", 1)
+        if not re.fullmatch("[0-9]+", count):
+            return "UNCLASSIFIED"
+        health = weights.document(raw.encode("utf-8"))
         entries = health["Health"]["Log"]
-        # Only the most recent failed health observation may identify this event.
+        if not isinstance(entries, list) or not entries:
+            return "UNCLASSIFIED"
         latest = entries[-1]
-        if latest["ExitCode"] == 0 or "HTTP Error 503:" not in latest["Output"]:
+        if (type(latest["ExitCode"]) is not int or latest["ExitCode"] == 0
+                or not isinstance(latest["Output"], str) or "HTTP Error 503:" not in latest["Output"]):
             return "UNCLASSIFIED"
         for line in reversed(logs["output"].splitlines()):
-            # Docker --timestamps prefixes an RFC3339 timestamp; keep plain JSON
-            # usable for local deterministic diagnostic tests as well.
-            payload = line[line.find("{"):]
-            try:
-                entry = json.loads(payload)
-            except ValueError:
+            if "{" not in line:
                 continue
+            entry = weights.document(line[line.index("{"):].encode("utf-8"))
             trace = entry.get("span", {})
             if trace.get("operation") == "readiness_scan":
                 if (trace.get("status") == "DENY" and trace.get("reason_code") == "RESTORE_UNTESTED"
                         and trace.get("ready_reasons") == ["RESTORE_UNTESTED"]):
                     return "EXPECTED_READINESS_GATE"
                 return "UNCLASSIFIED"
-    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError):
         pass
     return "UNCLASSIFIED"
 
@@ -197,10 +282,17 @@ def runner_health_sample() -> dict[str, Any]:
     for line in Path("/proc/meminfo").read_text().splitlines():
         key, value = line.split(":", 1)
         if key in {"MemTotal", "MemAvailable", "MemFree", "SwapTotal", "SwapFree"}:
+            if key in memory:
+                raise ValueError("duplicate memory sample")
             memory[key] = int(value.split()[0])
+    load, cpus = list(os.getloadavg()), os.cpu_count()
+    ticks = [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:]]
+    if (len(memory) != 5 or any(n < 0 for n in memory.values()) or len(ticks) < 4 or any(t < 0 for t in ticks)
+            or not _counter(cpus) or not cpus or len(load) != 3
+            or any(type(n) not in (int, float) or not math.isfinite(n) or n < 0 for n in load)):
+        raise ValueError("invalid runner health sample")
     return {"kind": "runner_sample", "sample_interval_seconds": HEALTH_SAMPLE_SECONDS,
-            "load_average": list(os.getloadavg()), "cpu_count": os.cpu_count(),
-            "cpu_ticks": [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:]],
+            "load_average": load, "cpu_count": cpus, "cpu_ticks": ticks,
             "memory_kib": memory}
 
 
@@ -208,12 +300,16 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
     """Separate process: errors here are diagnostic and never gate decisions."""
     output.mkdir(parents=True, exist_ok=True)
     repository = Path(__file__).resolve().parents[1]
-    secrets = []
-    env_file = repository / ".ocor/bootstrap.env"
-    if env_file.is_file():
-        secrets = [line.split("=", 1)[1] for line in env_file.read_text().splitlines()
-                   if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]
-    journal = HealthJournal(output, secrets)
+    # Consume the private binding before starting any thread or Docker process.
+    expected = os.environ.pop(_OBSERVER_BINDING, None)
+    try:
+        credentials = _redaction_inputs(repository)
+        if expected != _binding(credentials):
+            raise CampaignError("observer credentials differ")
+    except (OSError, ValueError, RuntimeError):
+        _observer_unavailable(output)
+        return 0
+    journal = HealthJournal(output, _secret_values(credentials), source=(repository, credentials))
     finished = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: finished.set())
     start = time.monotonic()
@@ -223,7 +319,7 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
         while not finished.is_set() and time.monotonic() < deadline:
             try:
                 journal.write(runner_health_sample())
-            except (OSError, ValueError) as exc:
+            except (OSError, ValueError, IndexError, TypeError, OverflowError) as exc:
                 journal.write({"kind": "observer_error", "error": str(exc)})
             finished.wait(HEALTH_SAMPLE_SECONDS)
 
@@ -247,11 +343,11 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
                 while b"\n" in pending:
                     line, _, pending = pending.partition(b"\n")
                     try:
-                        event = json.loads(line)
-                        if not isinstance(event, dict):
-                            raise ValueError("Docker event must be an object")
+                        if len(line) > HEALTH_COMMAND_LIMIT:
+                            raise ValueError("Docker event line exceeds observer byte limit")
+                        event = weights.document(bytes(line))
                         observe_health_event(event, journal)
-                    except (ValueError, TypeError, AttributeError) as exc:
+                    except (ValueError, TypeError, AttributeError, RecursionError) as exc:
                         journal.write({"kind": "observer_error", "error": str(exc)})
                 if len(pending) > HEALTH_COMMAND_LIMIT:
                     raise ValueError("Docker event line exceeds observer byte limit")
@@ -263,13 +359,12 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
         finished.set()
         sampler.join(timeout=1)
         if events is not None:
-            if events.poll() is None:
-                events.kill()
-            events.wait(timeout=1)
-            if events.stdout is not None:
-                events.stdout.close()
+            errors = _release_diagnostic(events)
+            if errors:
+                journal.write({"kind": "observer_error", "error": "EVENT_CLEANUP", "failures": errors})
+        status = {"error": "observer unavailable"} if not journal.available() else {}
         (output / "health-observer-status.json").write_text(json.dumps({
-            "status": "DIAGNOSTIC_ONLY", "bytes_written": journal.bytes_written,
+            **status, "status": "DIAGNOSTIC_ONLY", "bytes_written": journal.bytes_written,
             "truncated": journal.truncated, "max_bytes": HEALTH_DATA_LIMIT,
             "command_max_bytes": HEALTH_COMMAND_LIMIT, "command_timeout_seconds": 5,
             "sample_interval_seconds": HEALTH_SAMPLE_SECONDS, "timeout_seconds": timeout,
@@ -277,119 +372,134 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
     return 0
 
 
-def start_health_observer(output: Path, limit: int) -> subprocess.Popen[Any] | None:
+_OBSERVER_BINDING = "OCOR_HEALTH_REDACTION_BINDING"
+
+
+def _binding(credentials: dict[str, str]) -> str:
+    canonical = json.dumps(credentials, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _observer_unavailable(output: Path) -> None:
+    message = {"status": "OBSERVER_START_FAILED_DIAGNOSTIC_ONLY", "error": "observer unavailable"}
     try:
+        (output / "health-observer-status.json").write_text(json.dumps(message, sort_keys=True) + "\n")
+    except OSError:
+        print(json.dumps(message), file=sys.stderr)
+
+
+def start_health_observer(output: Path, limit: int,
+                          credentials: dict[str, str] | None = None) -> subprocess.Popen[Any] | None:
+    try:
+        # The local lane launcher also uses this port, without a campaign snapshot.
+        if credentials is None:
+            credentials = _redaction_inputs(Path(__file__).resolve().parents[1])
+        environment = {**os.environ, _OBSERVER_BINDING: _binding(credentials)}
         return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--execute", "--observe-health",
                                  "--output-dir", str(output), "--observer-timeout", str(limit + 60),
                                  "--observer-since", str(int(time.time()))],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    except (OSError, subprocess.SubprocessError) as exc:
-        try:
-            (output / "health-observer-status.json").write_text(json.dumps({
-                "status": "OBSERVER_START_FAILED_DIAGNOSTIC_ONLY", "error": str(exc)}, indent=2, sort_keys=True) + "\n")
-        except OSError:
-            print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)
+                                env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                start_new_session=True)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        _observer_unavailable(output)
         return None
 
 
 def finish_health_observer(process: subprocess.Popen[Any] | None, output: Path) -> None:
     """Never raise into the qualifying gate, including on observer crashes."""
     try:
-        if process is not None:
-            if process.poll() is None:
-                process.terminate()
-            try:
-                process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait(timeout=1)
+        errors = _release_diagnostic(process, observer=True) if process is not None else []
         artifacts = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                      for path in output.glob("health-observer*") if path.is_file() and path.name != "health-observer-manifest.json"}
         (output / "health-observer-manifest.json").write_text(json.dumps({
             "status": "DIAGNOSTIC_ONLY", "observer_exit_code": process.returncode if process is not None else None,
-            "artifacts": artifacts, "interpretation": "REM-0017-CI-0049-RELAY-HEALTH (2026-10-14), option 1",
+            "cleanup_errors": errors, "artifacts": artifacts, "interpretation": "REM-0017-CI-0049-RELAY-HEALTH (2026-10-14), option 1",
         }, indent=2, sort_keys=True) + "\n")
     except (OSError, subprocess.SubprocessError) as exc:
         # Even inability to write diagnostic output cannot change pytest's result.
-        print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)
+        print(json.dumps({"health_observer_error": type(exc).__name__, "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)
 
-# Partition weights only; they never select or exclude a test. Mean seconds per
-# case of each test function >= 3 s in the GitHub-runner PASS of candidate
-# df444af (run on head f55b210, runtime JUnit SHA-256 4ba26f004afe9541...);
-# the Helm case waits for a real */15 CronJob tick, so it carries its worst case.
-DEFAULT_TEST_WEIGHT = 0.1
-# REM19 independent GO on 90b30fff9819 qualifies isolated 0049 cases.
-# PO REM-0017-CI-0049-REMAINDER-CAP (2026-10-10) supersedes whole-module
-# assignment for 0049 only. Helm always gets its own runner and pinned cluster.
+WEIGHTS_PATH = Path(__file__).with_name("campaign_test_weights.json")
+DEFAULT_TEST_WEIGHT = 0.1  # Minimum measured seconds per case.
 HELM_NODE = "tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness"
 INDEPENDENT_MODULES = frozenset({"tests/tasks/test_ocor_dev_0049.py"})
 SEPARABLE_NODES = frozenset({HELM_NODE})
-MEASURED_WEIGHTS = {
-    "tests.mission_thread.test_first_governed_slice::test_a_real_kafka_broker_restart_during_the_event_step_is_detected_and_recovers": 22,
-    "tests.mission_thread.test_first_governed_slice::test_causal_receipt_reproduces_identically_with_the_same_pinned_inputs": 11,
-    "tests.mission_thread.test_first_governed_slice::test_mission_thread_produces_correlated_receipts_across_all_governed_components": 11,
-    "tests.tasks.test_ocor_dev_0019::test_campaign_uses_real_healthy_kafka": 21,
-    "tests.tasks.test_ocor_dev_0021::test_paused_opa_is_denied_within_the_bounded_timeout_with_audit_evidence": 3,
-    "tests.tasks.test_ocor_dev_0021::test_paused_openbao_is_denied_within_the_bounded_timeout_with_audit_evidence": 3,
-    "tests.tasks.test_ocor_dev_0025::test_saga_reports_deletion_incomplete_when_typedb_is_paused_then_recovers": 22,
-    "tests.tasks.test_ocor_dev_0040::test_a_registered_schema_event_publishes_and_is_consumed_preserving_all_fields": 10,
-    "tests.tasks.test_ocor_dev_0040::test_a_replayed_idempotency_key_is_a_safe_no_op_not_a_duplicate_publish": 10,
-    "tests.tasks.test_ocor_dev_0040::test_an_out_of_order_aggregate_effect_is_quarantined_and_never_published": 10,
-    "tests.tasks.test_ocor_dev_0040::test_an_unknown_schema_is_quarantined_and_never_published": 7,
-    "tests.tasks.test_ocor_dev_0040::test_missing_governed_context_is_quarantined_before_publication": 7,
-    "tests.tasks.test_ocor_dev_0040::test_partition_order_is_preserved_for_a_single_aggregate": 14,
-    "tests.tasks.test_ocor_dev_0041::test_a_failed_publish_is_recorded_as_an_immutable_permanent_dead_letter": 6,
-    "tests.tasks.test_ocor_dev_0041::test_a_poisoned_event_cannot_be_replayed_without_explicit_operator_release": 6,
-    "tests.tasks.test_ocor_dev_0041::test_a_valid_event_publishes_through_backpressure_and_is_delivered": 10,
-    "tests.tasks.test_ocor_dev_0041::test_a_valid_replay_preserves_the_original_event_id_and_never_double_publishes": 9,
-    "tests.tasks.test_ocor_dev_0041::test_backpressure_refuses_admission_once_a_tenant_is_at_its_bounded_quota": 7,
-    "tests.tasks.test_ocor_dev_0041::test_operator_release_still_cannot_replay_past_an_incompatible_schema": 7,
-    "tests.tasks.test_ocor_dev_0041::test_repeated_failures_of_the_same_event_are_classified_poison": 7,
-    "tests.tasks.test_ocor_dev_0041::test_replay_of_lost_marking_is_blocked_exactly_like_a_fresh_publish": 7,
-    "tests.tasks.test_ocor_dev_0048::test_client_rejects_peer_with_different_spiffe_id": 6,
-    "tests.tasks.test_ocor_dev_0048::test_installed_bundle_expiry_fails_closed_at_decision_time": 3,
-    "tests.tasks.test_ocor_dev_0048::test_paused_opa_fails_closed_within_bounded_timeout": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_bundle_expiry_during_real_install": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_decision_capped_at_canonical_authority": 4,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_expiry_during_real_secret_read": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_openbao_scheduled_deletion_bounds_lease": 4,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_openbao_token_bounds_lease": 5,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_queued_delegation_expires": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_svid_bounds_identity_and_secret": 19,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_svid_bounds_policy_and_rejects_expired_context": 14,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_token_expiry_during_real_authentication": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair5_grant_cannot_be_transferred_to_another_workload": 7,
-    "tests.tasks.test_ocor_dev_0049::test_backup_seals_an_encrypted_signed_immutable_recovery_point": 11,
-    "tests.tasks.test_ocor_dev_0049::test_capture_fails_explicitly_when_the_database_is_unreachable": 13,
-    "tests.tasks.test_ocor_dev_0049::test_concurrent_seals_each_download_their_own_index_snapshot": 4,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_coherent_receipt_is_accepted": 11,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_incoherent_receipt_blocks_readiness_reopen_and_admission": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_incoherent_with_its_checkpoint_is_refused": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_time_branches": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_unbound_from_its_recovery_point_is_refused": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_with_coherent_details_is_accepted": 10,
-    "tests.tasks.test_ocor_dev_0049::test_dependency_fault_blocks_readiness_and_degrades_posture": 13,
-    "tests.tasks.test_ocor_dev_0049::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness": 1200,
-    "tests.tasks.test_ocor_dev_0049::test_inconsistent_deletion_journal_blocks_materialisation_and_readiness": 29,
-    "tests.tasks.test_ocor_dev_0049::test_isolated_restore_replays_tombstones_and_passes_the_recovery_gate": 11,
-    "tests.tasks.test_ocor_dev_0049::test_mutative_path_reopens_only_by_a_human_bound_to_the_passed_receipt": 6,
-    "tests.tasks.test_ocor_dev_0049::test_new_release_is_ready_only_after_its_own_backup_and_tested_restore": 40,
-    "tests.tasks.test_ocor_dev_0049::test_open_public_egress_blocks_readiness": 3,
-    "tests.tasks.test_ocor_dev_0049::test_ops_process_serves_health_and_blocks_readiness_until_restore_is_tested": 24,
-    "tests.tasks.test_ocor_dev_0049::test_policy_digest_in_logs_and_traces_covers_the_complete_opa_inventory": 14,
-    "tests.tasks.test_ocor_dev_0049::test_quota_exceeded_backpressures_without_semantic_downgrade": 16,
-    "tests.tasks.test_ocor_dev_0049::test_readiness_turns_ready_only_with_a_signed_passed_restore_receipt": 5,
-    "tests.tasks.test_ocor_dev_0049::test_receipt_memory_branch_must_match_its_recovery_point": 10,
-    "tests.tasks.test_ocor_dev_0049::test_release_drift_blocks_readiness_and_mutative_commands": 30,
-    "tests.tasks.test_ocor_dev_0049::test_restart_under_another_release_profile_or_pins_blocks_readiness_reopen_and_admission": 4,
-    "tests.tasks.test_ocor_dev_0049::test_restart_under_the_tested_release_is_ready_and_reopenable": 4,
-    "tests.tasks.test_ocor_dev_0049::test_restore_replay_is_deterministic": 15,
-    "tests.tasks.test_ocor_dev_0049::test_restore_scope_mismatch_blocks_materialisation": 33,
-    "tests.tasks.test_ocor_dev_0049::test_scanner_failure_denies_every_admission_until_the_scan_recovers": 10,
-    "tests.tasks.test_ocor_dev_0049::test_seal_and_restore_tied_epoch_tombstones_are_locale_independent": 248,
-    "tests.tasks.test_ocor_dev_0049::test_tampered_recovery_point_is_rejected_before_restore": 7,
-    "tests.tasks.test_ocor_dev_0049::test_tampered_restore_receipt_blocks_readiness": 5,
-}
+FUNCTION_MODULES = frozenset({
+    "tests/tasks/test_ocor_dev_rem_0063.py",
+    "tests/tasks/test_ocor_dev_rem_0063_part_2.py",
+})
+COSTLY_MODULES = frozenset(f"tests/tasks/test_ocor_dev_rem_0063_part_{n}.py" for n in (4, 5, 7, 8))
+PREDICTION_FACTOR = 1.4
+PREDICTION_LIMIT = 2430
+
+
+class WeightProfile:
+    """One validated snapshot for assignment, prediction and the published digest."""
+
+    def __init__(self, raw: bytes) -> None:
+        data = weights.document(raw)
+        self.sha256 = weights.digest(raw)
+        expected = {"generator_version", "head", "groups", "functions", "unmeasured_seconds"}
+        require = weights.require
+        require(set(data) in (expected, expected | {"local"}), "unexpected fields")
+        require(type(data["generator_version"]) is int and data["generator_version"] == weights.VERSION,
+                "wrong generator version")
+        require(_hex(data["head"], 40), "invalid head")
+        self.default = _seconds(data["unmeasured_seconds"])
+        require(self.default == 1.0, "wrong default")
+        groups = data["groups"]
+        require(isinstance(groups, dict) and groups.keys() == weights.GROUPS, "missing CI provenance")
+        artifacts: set[int] = set()
+        merges: set[str] = set()
+        hashes = {"projection_sha256", "junit_sha256", "result_sha256", "zip_sha256"}
+        for name, source in groups.items():
+            require(isinstance(source, dict) and set(source) == hashes | {
+                "head", "merge_sha", "group", "run_id", "artifact_id"
+            }, "malformed source")
+            require(source["head"] == data["head"] and source["group"] == name
+                    and _hex(source["merge_sha"], 40), "inconsistent provenance")
+            require(all(_hex(source[field], 64) for field in hashes), "invalid source hash")
+            require(_positive_int(source["run_id"]) and _positive_int(source["artifact_id"]), "invalid Actions ID")
+            artifacts.add(source["artifact_id"])
+            merges.add(source["merge_sha"])
+        require(len(artifacts) == len(groups) and len(merges) == 1, "inconsistent campaign")
+        if "local" in data:
+            local = data["local"]
+            require(isinstance(local, dict) and set(local) == {"scale", "common", "junit_sha256"}
+                    and _hex(local["junit_sha256"], 64) and _positive_int(local["common"])
+                    and _seconds(local["scale"]) > 0, "invalid calibration")
+        functions = data["functions"]
+        require(isinstance(functions, dict) and bool(functions), "missing measurements")
+        self.means: dict[str, float] = {}
+        for key, stats in functions.items():
+            classname, _, function = key.partition("::")
+            require(weights.function_key(classname, function) == key, "invalid function key")
+            require(isinstance(stats, dict) and set(stats) == {"count", "mean", "maximum"}
+                    and _positive_int(stats["count"]), "invalid measurement")
+            mean = _seconds(stats["mean"])
+            require(mean <= _seconds(stats["maximum"]), "mean exceeds maximum")
+            self.means[key] = max(DEFAULT_TEST_WEIGHT, mean)
+
+
+def _hex(value: object, size: int) -> bool:
+    return isinstance(value, str) and len(value) == size and re.fullmatch("[a-f0-9]+", value) is not None
+
+
+def _positive_int(value: object) -> bool:
+    return type(value) is int and value > 0
+
+
+def _seconds(value: Any) -> float:
+    if type(value) not in (int, float) or value < 0 or value > sys.float_info.max or not math.isfinite(value):
+        raise ValueError("invalid duration")
+    return float(value)
+
+
+def load_weights() -> WeightProfile:
+    try:
+        return WeightProfile(WEIGHTS_PATH.read_bytes())
+    except (OSError, ValueError, OverflowError, RecursionError) as exc:
+        raise CampaignError(f"invalid weights profile: {exc}") from exc
 
 
 class CampaignError(RuntimeError):
@@ -414,9 +524,15 @@ def junit_identity(nodeid: str) -> tuple[str, str]:
     return ".".join(names[:-1]), names[-1]
 
 
-def node_weight(nodeid: str) -> float:
+def weight_key(nodeid: str) -> str:
     classname, name = junit_identity(nodeid)
-    return MEASURED_WEIGHTS.get(f"{classname}::{name.split('[', 1)[0]}", DEFAULT_TEST_WEIGHT)
+    return f"{classname}::{name.partition('[')[0]}"
+
+
+def node_weight(nodeid: str, profile: WeightProfile | None = None) -> float:
+    snapshot = profile or load_weights()
+    seconds = snapshot.means.get(weight_key(nodeid), snapshot.default)
+    return max(1200.0, seconds) if nodeid == HELM_NODE else seconds
 
 
 def collection_digest(nodeids: list[str]) -> str:
@@ -472,29 +588,53 @@ def command_vector_fits(argv: list[str], env: Mapping[str, str]) -> bool:
 # A short process assigns the argv pytest would see after ``python -m pytest``.
 # The interpreter consumes ``-m`` and ``pytest``; copying that execve vector
 # into sys.argv makes ``-m`` a marker expression and deselects the part.
-_PART_PYTEST_LAUNCHER = """\
-import json, runpy, sys
+# The short commands carry only a parent-computed hex digest, never IDs.
+# The same snapshot must pass byte authentication and structural checks.
+_SELECTION_READER = """\
+import hashlib, json, runpy, sys
 from pathlib import Path
-spec_path, output = Path(sys.argv[1]), Path(sys.argv[2])
-selection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]
+
+try:
+    raw = Path(sys.argv[1]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "EXPECTED_SHA256":
+        raise ValueError("digest")
+    document = json.loads(raw.decode("utf-8"))
+    if not isinstance(document, dict) or set(document) != {"selection"}:
+        raise ValueError("fields")
+    selection = document["selection"]
+    if (not isinstance(selection, list) or not selection
+            or any(not isinstance(item, str) or not item or "\\x00" in item for item in selection)
+            or len(set(selection)) != len(selection)):
+        raise ValueError("node IDs")
+    for item in selection:
+        item.encode("utf-8")
+    # The parent's unique representation also rejects repeated JSON keys.
+    if raw != (json.dumps(document, sort_keys=True) + "\\n").encode("utf-8"):
+        raise ValueError("representation")
+except (OSError, ValueError, RecursionError, OverflowError):
+    raise SystemExit("invalid part selection")
+"""
+
+_PART_PYTEST_LAUNCHER = _SELECTION_READER + """\
+output, junit = json.loads(sys.argv[2])
 sys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",
-            "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),
-            "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]
+            "--cov-report=json:" + str(Path(output) / "runtime_coverage_post_approval.json"),
+            "--junitxml=" + junit, *selection]
 runpy.run_module("pytest", run_name="__main__")
 """
 
-_PART_COLLECT_LAUNCHER = """\
-import json, runpy, sys
-from pathlib import Path
-selection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]
+_PART_COLLECT_LAUNCHER = _SELECTION_READER + """\
 sys.argv = ["pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]
 runpy.run_module("pytest", run_name="__main__")
 """
 
 
-def _write_selection_spec(spec_path: Path, selection: list[str]) -> None:
+def _write_selection_spec(spec_path: Path, selection: list[str]) -> str:
+    raw = (json.dumps({"selection": selection}, sort_keys=True) + "\n").encode("utf-8")
+    digest = hashlib.sha256(raw).hexdigest()
     spec_path.parent.mkdir(parents=True, exist_ok=True)
-    spec_path.write_text(json.dumps({"selection": selection}, sort_keys=True) + "\n", encoding="utf-8")
+    spec_path.write_bytes(raw)
+    return digest
 
 
 def collect_part_selection(directory: Path, selection: list[str], spec_path: Path) -> list[str]:
@@ -503,9 +643,9 @@ def collect_part_selection(directory: Path, selection: list[str], spec_path: Pat
     direct = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]
     if command_vector_fits(direct, env):
         return collect_nodeids(directory, selection)
-    _write_selection_spec(spec_path, selection)
+    digest = _write_selection_spec(spec_path, selection)
     completed = subprocess.run(
-        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],
+        [sys.executable, "-c", _PART_COLLECT_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path)],
         cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)
     nodeids = [line for line in completed.stdout.splitlines() if "::" in line and not line.startswith(" ")]
     if completed.returncode or not nodeids or len(nodeids) != len(set(nodeids)):
@@ -513,15 +653,18 @@ def collect_part_selection(directory: Path, selection: list[str], spec_path: Pat
     return nodeids
 
 
-def part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path) -> list[str]:
+def part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path,
+                        junit: Path | None = None) -> list[str]:
     """The direct pytest command, or a short launcher when that command does not fit."""
+    junit = junit or output / "runtime_junit_post_approval.xml"
     direct = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",
               f"--cov-report=json:{output / 'runtime_coverage_post_approval.json'}",
-              f"--junitxml={output / 'runtime_junit_post_approval.xml'}", *selection]
+              f"--junitxml={junit}", *selection]
     if command_vector_fits(direct, env):
         return direct
-    _write_selection_spec(spec_path, selection)
-    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]
+    digest = _write_selection_spec(spec_path, selection)
+    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path),
+            json.dumps([str(output), str(junit)])]
 
 
 def partition_units(nodeids: list[str]) -> list[list[str]]:
@@ -533,47 +676,220 @@ def partition_units(nodeids: list[str]) -> list[list[str]]:
     return list(units.values())
 
 
-def partition(nodeids: list[str], count: int) -> list[list[str]]:
-    """Reserve Helm, then balance whole units deterministically across other parts.
+def ci_units(nodeids: list[str]) -> list[list[str]]:
+    """Only the two oversized CI modules have whole-function granularity."""
+    groups: dict[str, list[str]] = {}
+    for unit in partition_units(nodeids):
+        module = unit[0].split("::", 1)[0]
+        if module in FUNCTION_MODULES:
+            for node in unit:
+                groups.setdefault(node.partition("[")[0], []).append(node)
+        else:
+            groups[unit[0]] = unit
+    return list(groups.values())
 
-    Each part keeps collection order. The exact-union gate still accepts every
-    collected node exactly once; only assignment changes.
-    """
-    if count < 2:
-        raise CampaignError("the suite must run in at least 2 parts")
-    if len(nodeids) != len(set(nodeids)) or len(nodeids) < count:
-        raise CampaignError(f"cannot partition {len(nodeids)} collected tests into {count} nonempty parts")
-    if len({junit_identity(node) for node in nodeids}) != len(nodeids):
-        raise CampaignError("collected node IDs are not uniquely identifiable in JUnit")
-    reserved = [HELM_NODE] if HELM_NODE in nodeids else []
-    units = partition_units([node for node in nodeids if node not in reserved])
-    first = 1 if reserved else 0
-    if len(units) < count - first:
-        raise CampaignError(f"cannot partition {len(units) + first} units into {count} nonempty parts")
-    loads = [(0.0, index) for index in range(first, count)]
-    assigned: list[list[str]] = [[] for _ in range(count)]
-    if reserved:
-        assigned[0] = reserved
-    for unit in sorted(units, key=lambda item: (-sum(map(node_weight, item)), item[0])):
-        load, index = heapq.heappop(loads)
-        assigned[index].extend(unit)
-        heapq.heappush(loads, (load + sum(map(node_weight, unit)), index))
-    order = {node: position for position, node in enumerate(nodeids)}
-    parts = [sorted(part, key=order.__getitem__) for part in assigned]
-    if not all(parts):
-        raise CampaignError("a part received no tests")
-    return parts
+
+def _total(costs: Mapping[str, float], nodes: list[str]) -> float:
+    try:
+        return math.fsum(costs[n] for n in nodes)
+    except OverflowError as exc:
+        raise CampaignError("weights prediction overflow") from exc
+
+
+def within_budget(seconds: float) -> bool:
+    return seconds * PREDICTION_FACTOR <= PREDICTION_LIMIT
+
+
+class _Allocation:
+    """Compute each cost once, including when searching for a feasible part count."""
+
+    def __init__(self, nodes: list[str], count: int, profile: WeightProfile) -> None:
+        if count < 2:
+            raise CampaignError("the suite must run in at least 2 parts")
+        if len(nodes) != len(set(nodes)) or len(nodes) < count:
+            raise CampaignError(f"cannot partition {len(nodes)} collected tests into {count} nonempty parts")
+        if len({junit_identity(node) for node in nodes}) != len(nodes):
+            raise CampaignError("collected node IDs are not uniquely identifiable in JUnit")
+        self.order = {node: position for position, node in enumerate(nodes)}
+        self.helm = HELM_NODE in self.order
+        self.unknown = sum(weight_key(node) not in profile.means for node in nodes) / len(nodes)
+        self.costs = {node: node_weight(node, profile) for node in nodes}
+        self.units = ci_units([node for node in nodes if node != HELM_NODE])
+        if len(self.units) + self.helm < count:
+            raise CampaignError(f"cannot partition {len(self.units) + self.helm} units into {count} nonempty parts")
+        self.weights = {unit[0]: _total(self.costs, unit) for unit in self.units}
+        self.units.sort(key=lambda unit: (-self.weights[unit[0]], unit[0]))
+
+    def assign(self, count: int) -> list[list[str]]:
+        loads = [(0.0, index) for index in range(int(self.helm), count)]
+        assigned: list[list[str]] = [[] for _ in range(count)]
+        if self.helm:
+            assigned[0] = [HELM_NODE]
+        for unit in self.units:
+            load, index = heapq.heappop(loads)
+            assigned[index].extend(unit)
+            heapq.heappush(loads, (load + self.weights[unit[0]], index))
+        if not all(assigned):
+            raise CampaignError("a part received no tests")
+        return [sorted(part, key=self.order.__getitem__) for part in assigned]
+
+    def predict(self, parts: list[list[str]]) -> list[float]:
+        return [_total(self.costs, part) for part in parts]
+
+    def minimum(self) -> tuple[int | None, str | None]:
+        if self.helm and not within_budget(self.costs[HELM_NODE]):
+            return None, HELM_NODE
+        for unit in self.units:
+            if not within_budget(self.weights[unit[0]]) or not isolated([unit]):
+                module = unit[0].split("::", 1)[0]
+                return None, weight_key(unit[0]) if module in FUNCTION_MODULES else module
+        for count in range(2, len(self.units) + self.helm + 1):
+            parts = self.assign(count)
+            if within_budget(max(self.predict(parts))) and isolated(parts):
+                return count, None
+        return None, None
+
+
+def isolated(parts: list[list[str]]) -> bool:
+    for part in parts:
+        costly = Counter(module for node in part if (module := node.split("::", 1)[0]) in COSTLY_MODULES)
+        if len(costly) > 1 or sum(costly.values()) > 1152:
+            return False
+    return True
+
+
+def partition(nodeids: list[str], count: int) -> list[list[str]]:
+    """Assignment alone, also available for diagnostics on refused campaigns."""
+    return _Allocation(nodeids, count, load_weights()).assign(count)
+
+
+def check_partition_budget(nodeids: list[str], count: int) -> dict[str, Any]:
+    """Local gate and common precondition for every shard and the aggregator."""
+    profile = load_weights()
+    allocation = _Allocation(nodeids, count, profile)
+    parts = allocation.assign(count)
+    predicted = allocation.predict(parts)
+    peak = max(predicted)
+    if not within_budget(peak) or not isolated(parts):
+        minimum, blocker = allocation.minimum()
+        raise CampaignError(
+            f"CI budget or isolation failed: predicted={peak} adjusted={peak * PREDICTION_FACTOR:g} "
+            f"limit={PREDICTION_LIMIT} minimum_parts={minimum} unmeasured={allocation.unknown} "
+            f"blocking_unit={blocker}"
+        )
+    return dict(parts=parts, predicted_seconds=predicted, weights_sha256=profile.sha256,
+                unmeasured_fraction=allocation.unknown)
+
+
+def _part_document(path: Path) -> dict[str, Any]:
+    try:
+        return weights.document(path.read_bytes())
+    except (OSError, ValueError, RecursionError, OverflowError) as exc:
+        raise CampaignError(f"invalid {path.name}: {exc}") from exc
+
+
+def _guard_bytes(path: Path) -> bytes:
+    import stat
+
+    try:
+        resolved = path.resolve()
+    except RuntimeError as exc:
+        raise ValueError("unresolvable guard path") from exc
+    if resolved != path or not path.is_file():
+        raise ValueError("invalid guard file")
+    with path.open("rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("linked guard file")
+        return stream.read()
+
+
+def _guard_subtests(proof: Path, xml: bytes, cases: list[ET.Element]) -> int:
+    raw = _guard_bytes(proof)
+    data = weights.document(raw)
+
+    def encode() -> bytes:
+        return json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+
+    if (set(data) != {"cases", "junit_sha256", "checksum"} or raw != encode()
+            or data["junit_sha256"] != hashlib.sha256(xml).hexdigest()):
+        raise ValueError("invalid guard proof or JUnit digest")
+    checksum = data.pop("checksum")
+    rows = data["cases"]
+    if (checksum != hashlib.sha256(encode()).hexdigest()
+            or not isinstance(rows, list) or len(rows) != len(cases)):
+        raise ValueError("invalid guard checksum or case count")
+    total = 0
+    for row, case in zip(rows, cases, strict=True):
+        if (not isinstance(row, dict) or set(row) != {"classname", "name", "calls", "subtests"}
+                or any(not case.get(key, "").strip() or row[key] != case.get(key)
+                       for key in ("classname", "name"))
+                or type(row["calls"]) is not int or row["calls"] != 1
+                or type(row["subtests"]) is not int or row["subtests"] < 0):
+            raise ValueError("invalid guard case or report count")
+        total += row["subtests"]
+    return total
+
+
+def _junit_snapshot(
+    path: Path, *, part: bool = False, required_modules: list[str] | None = None,
+    guard: bool = False,
+) -> tuple[ET.Element, dict[str, int], list[tuple[str, str]]]:
+    """Validate the same tree used for identities, totals and the merged output."""
+    try:
+        try:
+            checkout = Path(__file__).resolve().parents[1]
+        except RuntimeError as exc:
+            raise CampaignError("unresolvable checkout path") from exc
+        measured = guard and not part and path.absolute() == checkout / "reports/tests/guards_junit.xml"
+        raw = _guard_bytes(path.absolute()) if measured else path.read_bytes()
+        text = raw.decode("utf-8-sig")
+        if "\x00" in text or text.startswith("\ufeff"):
+            raise ValueError("invalid JUnit encoding")
+        declaration = re.match(r"<\?xml[ \t\r\n]+([^?]*)\?>", text)
+        if declaration:
+            encoding = re.search(r"""\bencoding\s*=\s*['"]([^'"]*)['"]""", declaration[1])
+            if encoding and encoding[1].lower() != "utf-8":
+                raise ValueError("expected UTF-8 JUnit XML")
+        root = ET.fromstring(text)
+        suites = list(root) if root.tag == "testsuites" else [root]
+        if not suites or ((part or measured) and len(suites) != 1):
+            raise CampaignError("nonqualifying JUnit: wrong suite count")
+        cases: list[tuple[str, str]] = []
+        allowed = {"properties", "system-out", "system-err"}
+        for suite in suites:
+            children = suite.findall("testcase")
+            extra = _guard_subtests(checkout / ".ocor/guards_junit.proof.json", raw, children) if measured else 0
+            if (suite.tag != "testsuite" or not children
+                    or any(child.tag not in allowed | {"testcase"} for child in suite)
+                    or suite.get("tests") != str(len(children) + extra)
+                    or any(suite.get(key, "" if part or measured else "0") != "0"
+                           for key in ("errors", "failures", "skipped"))):
+                raise CampaignError("nonqualifying JUnit: incorrect suite or totals")
+            for case in children:
+                identity = (case.get("classname", ""), case.get("name", ""))
+                if (part or measured) and (not all(field.strip() for field in identity) or "time" not in case.attrib):
+                    raise CampaignError("nonqualifying JUnit: missing identity or time")
+                if any(child.tag not in allowed for child in case):
+                    raise CampaignError("nonqualifying JUnit case: " + "::".join(identity))
+                if "classname" in case.attrib and "name" in case.attrib:
+                    weights.function_key(*identity)
+                cases.append(identity)
+        counts = {"tests": len(cases), "failures": 0, "errors": 0, "skipped": 0}
+        weights.check_junit_tree(root, len(suites), len(cases))
+        if len(set(cases)) != len(cases):
+            raise CampaignError("nonqualifying JUnit: duplicated tests")
+        modules = {component for classname, _ in cases for component in classname.split(".")}
+        if missing := set(required_modules or []) - modules:
+            raise CampaignError(f"required guard not executed: {sorted(missing)}")
+        return root, counts, cases
+    except (OSError, ET.ParseError, ValueError, LookupError, RecursionError, OverflowError) as exc:
+        raise CampaignError(f"JUnit absent or invalid: {exc}") from exc
 
 
 def junit_cases(path: Path) -> list[tuple[str, str]]:
     """Every executed case; a case with failure, error or skip is nonqualifying."""
-    check_junit(path)
-    cases = []
-    for case in ET.parse(path).getroot().iter("testcase"):
-        if any(child.tag in ("failure", "error", "skipped") for child in case):
-            raise CampaignError(f"nonqualifying JUnit case: {case.get('classname')}::{case.get('name')}")
-        cases.append((case.get("classname", ""), case.get("name", "")))
-    return cases
+    return _junit_snapshot(path)[2]
 
 
 def combine_coverage(suite: Path, files: list[Path], output: Path) -> None:
@@ -595,39 +911,49 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
     try:
         suite = suite_repository / "ocor-runtime"
         collected = collect_nodeids(suite, ["tests/"])
-        expected = partition(collected, count)
+        plan = check_partition_budget(collected, count)
+        expected = plan["parts"]
         found: dict[int, Path] = {}
+        metadata: dict[int, dict[str, Any]] = {}
         for meta_path in sorted(parts_dir.rglob("partition.json")):
-            meta = json.loads(meta_path.read_text())
+            meta = _part_document(meta_path)
             index = meta.get("shard_index")
-            if meta.get("shard_count") != count or not isinstance(index, int) or not 1 <= index <= count or index in found:
+            if type(meta.get("shard_count")) is not int or meta["shard_count"] != count or type(index) is not int or not 1 <= index <= count or index in found:
                 raise CampaignError(f"invalid or repeated shard metadata: {meta_path}")
             found[index] = meta_path.parent
+            metadata[index] = meta
         if sorted(found) != list(range(1, count + 1)):
             raise CampaignError(f"expected parts 1..{count}, found {sorted(found)}")
         executed: list[tuple[str, str]] = []
         parts: list[dict[str, Any]] = []
         durations: list[float] = []
-        cases_by_part = []
+        snapshots = []
         for index in range(1, count + 1):
             directory = found[index]
             if missing_files := [name for name in PART_ARTIFACTS if not (directory / name).is_file()]:
                 raise CampaignError(f"part {index} lacks {missing_files} (coverage data is mandatory)")
-            meta = json.loads((directory / "partition.json").read_text())
-            if meta.get("collected_sha256") != collection_digest(collected) or meta.get("collected_count") != len(collected):
+            meta = metadata[index]
+            if meta.get("weights_sha256") != plan["weights_sha256"]:
+                raise CampaignError(f"part {index} uses different weights")
+            if (_seconds(meta.get("selected_weight_seconds")) != plan["predicted_seconds"][index - 1]):
+                raise CampaignError(f"part {index} reports a different weight")
+            if type(meta.get("collected_count")) is not int or meta.get("collected_sha256") != collection_digest(collected) or meta.get("collected_count") != len(collected):
                 raise CampaignError(f"part {index} ran a different collection than this HEAD")
             if meta.get("selected") != expected[index - 1] or meta.get("partition_sha256") != partition_digest(expected):
                 raise CampaignError(f"part {index} selection differs from the deterministic partition")
-            result = json.loads((directory / "campaign_result.json").read_text())
-            if result.get("status") != "PASS" or result.get("shard_index") != index or result.get("shard_count") != count:
+            result = _part_document(directory / "campaign_result.json")
+            if (result.get("status") != "PASS" or type(result.get("shard_index")) is not int
+                    or type(result.get("shard_count")) is not int
+                    or result.get("shard_index") != index or result.get("shard_count") != count):
                 raise CampaignError(f"part {index} campaign is not PASS for this shard")
-            duration = float(result["duration_seconds"])
+            duration = _seconds(result["duration_seconds"])
             check_deadline(duration, limit=PART_LIMIT_SECONDS, threshold=PART_REBALANCE_SECONDS)
-            cases = junit_cases(directory / "runtime_junit_post_approval.xml")
-            cases_by_part.append(directory / "runtime_junit_post_approval.xml")
+            root, _, cases = _junit_snapshot(directory / "runtime_junit_post_approval.xml", part=True)
+            snapshots.append((root, cases))
             executed.extend(cases)
             durations.append(duration)
             parts.append({"shard_index": index, "tests": len(cases), "duration_seconds": duration,
+                          "predicted_seconds": plan["predicted_seconds"][index - 1],
                           "selected_sha256": hashlib.sha256(json.dumps(expected[index - 1]).encode()).hexdigest()})
         wanted = {junit_identity(node) for node in collected}
         occurrences = Counter(executed)
@@ -644,53 +970,70 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
         if absent := set(required_modules) - modules:
             raise CampaignError(f"required guard not executed: {sorted(absent)}")
         merged = ET.Element("testsuites")
-        for index, path in enumerate(cases_by_part, start=1):
-            root = ET.parse(path).getroot()
-            for suite_element in ([root] if root.tag == "testsuite" else list(root.iter("testsuite"))):
-                suite_element.set("name", f"{suite_element.get('name', 'pytest')}-part-{index}")
-                merged.append(suite_element)
+        for index, (root, cases) in enumerate(snapshots, start=1):
+            if sorted(cases) != sorted(junit_identity(node) for node in expected[index - 1]):
+                raise CampaignError(f"part {index} JUnit differs from its selection")
+        for index, (root, _) in enumerate(snapshots, start=1):
+            suite_element = root if root.tag == "testsuite" else root[0]
+            suite_element.set("name", f"{suite_element.get('name', 'pytest')}-part-{index}")
+            merged.append(suite_element)
         ET.ElementTree(merged).write(output / "runtime_junit_post_approval.xml", encoding="utf-8", xml_declaration=True)
         check_junit(output / "runtime_junit_post_approval.xml", required_modules=required_modules)
         combine_coverage(suite, [found[index] / "runtime_coverage.data" for index in range(1, count + 1)], output)
         longest = max(durations)
-        summary = {"status": "PASS", "mode": "AGGREGATE", "shard_count": count, "parts": parts, "union": union,
+        refresh = plan["unmeasured_fraction"] > 0.05 or any(
+            Decimal(str(actual)) > Decimal(str(predicted)) * Decimal(str(PREDICTION_FACTOR))
+            for actual, predicted in zip(durations, plan["predicted_seconds"], strict=True)
+        )
+        summary = {"weights_sha256": plan["weights_sha256"], "weights_refresh_required": refresh,
+                   "unmeasured_fraction": plan["unmeasured_fraction"],
+                   "status": "PASS", "mode": "AGGREGATE", "shard_count": count, "parts": parts, "union": union,
                    "counts": {"tests": len(executed), "failures": 0, "errors": 0, "skipped": 0},
                    "collected_sha256": collection_digest(collected), "partition_sha256": partition_digest(expected),
                    "required_modules": required_modules, "longest_part_seconds": longest,
                    "rebalance_required": longest > PART_REBALANCE_SECONDS}
         (output / "campaign_result.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
         return summary
-    except (CampaignError, OSError, ValueError, KeyError, TypeError, ET.ParseError, subprocess.SubprocessError) as exc:
+    except (CampaignError, OSError, ValueError, KeyError, TypeError, RecursionError, ET.ParseError, subprocess.SubprocessError) as exc:
         (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\n")
         if isinstance(exc, CampaignError):
             raise
         raise CampaignError(str(exc)) from exc
 
 
+def _counter(value: Any) -> bool:
+    return type(value) is int and value >= 0
+
+
+def _running(entry: Any) -> None:
+    if not isinstance(entry, dict) or not isinstance(entry.get("State"), dict):
+        raise CampaignError("invalid Docker state")
+    state = entry["State"]
+    identity = entry.get("Id")
+    if (not isinstance(identity, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", identity)
+            or not _counter(entry.get("RestartCount"))
+            or state.get("Running") is not True or state.get("OOMKilled") is not False
+            or ("StartedAt" in state and (not isinstance(state["StartedAt"], str) or not state["StartedAt"].strip()))):
+        raise CampaignError("invalid, stopped or OOM killed Docker service")
+
+
 def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
-    if not initial or initial.keys() != current.keys():
+    if (not isinstance(initial, dict) or not isinstance(current, dict)
+            or not initial or initial.keys() != current.keys()):
         raise CampaignError("mandatory stack disappeared")
     for name, before in initial.items():
+        if not isinstance(name, str) or not name.strip():
+            raise CampaignError("invalid stack identity")
         after = current[name]
+        _running(before)
+        _running(after)
         if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]
-                or after["State"].get("StartedAt") != before["State"].get("StartedAt")
-                or not after["State"]["Running"] or after["State"].get("OOMKilled")):
+                or after["State"].get("StartedAt") != before["State"].get("StartedAt")):
             raise CampaignError(f"service restarted, stopped or OOM killed: {name}")
 
 
 def check_junit(path: Path, *, required_modules: list[str] | None = None) -> dict[str, int]:
-    try:
-        tree = ET.parse(path).getroot()
-        suites = [tree] if tree.tag == "testsuite" else list(tree.iter("testsuite"))
-        counts = {key: sum(int(suite.get(key, "0")) for suite in suites) for key in ("tests", "failures", "errors", "skipped")}
-        if not counts["tests"] or any(counts[key] for key in ("failures", "errors", "skipped")) or list(tree.iter("skipped")):
-            raise CampaignError(f"nonqualifying JUnit: {counts}")
-        modules = {part for case in tree.iter("testcase") for part in case.get("classname", "").split(".")}
-        if missing := set(required_modules or []) - modules:
-            raise CampaignError(f"required guard not executed: {sorted(missing)}")
-        return counts
-    except (OSError, ET.ParseError, ValueError) as exc:
-        raise CampaignError("JUnit absent or invalid") from exc
+    return _junit_snapshot(path, required_modules=required_modules, guard=True)[1]
 
 
 def verify_revision(repository: Path, expected_head: str) -> None:
@@ -702,40 +1045,116 @@ def verify_revision(repository: Path, expected_head: str) -> None:
         raise CampaignError("candidate has tracked changes")
 
 
-def inspect_stack() -> dict[str, Any]:
-    ids = subprocess.run(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], capture_output=True, text=True, timeout=10, check=True).stdout.split()
+def _probe_output(command: list[str], *, kind: bool) -> str:
+    run = kind_observer.run_probe if kind else subprocess.run
+    try:
+        # Keep CalledProcessError and TimeoutExpired intact for the v2 observer.
+        result = run(command, capture_output=True, text=True, encoding="utf-8", errors="strict",
+                     timeout=10, check=True)
+        if type(result.returncode) is not int or result.returncode != 0 or not isinstance(result.stdout, str):
+            raise CampaignError("expected text from stack probe")
+        result.stdout.encode("utf-8")
+        return result.stdout
+    except UnicodeError as exc:
+        raise CampaignError("invalid UTF-8 from stack probe") from exc
+
+
+def _inventory(*, kind: bool) -> list[dict[str, Any]]:
+    project = "ocor-poc" if kind else "ocor-bootstrap"
+    label = "io.x-k8s.kind.cluster" if kind else "com.docker.compose.project"
+    listing = _probe_output(["docker", "ps", "-q" if kind else "-aq", "--filter",
+                             f"label={label}={project}"], kind=kind)
+    if listing and not re.fullmatch(r"(?:[a-zA-Z0-9_.-]+\n)*[a-zA-Z0-9_.-]+\n?", listing):
+        raise CampaignError("malformed Docker listing")
+    ids = listing.splitlines()
     if not ids:
-        return {}
-    raw = subprocess.run(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
-    return {entry["Name"]: entry for entry in json.loads(raw)}
+        return []
+    if len(set(ids)) != len(ids) or any(not i[0].isalnum() for i in ids):
+        raise CampaignError("invalid Docker inventory")
+    raw = _probe_output(["docker", "inspect", *ids], kind=kind)
+    try:
+        entries = json.loads(raw, object_pairs_hook=weights.unique, parse_float=weights._finite_float)
+        json.dumps(entries, allow_nan=False, ensure_ascii=False).encode("utf-8")
+    except (ValueError, RecursionError) as exc:
+        raise CampaignError("invalid Docker inspect JSON") from exc
+    if not isinstance(entries, list) or len(entries) != len(ids):
+        raise CampaignError("incomplete Docker inspection")
+    names: set[str] = set()
+    seen: set[str] = set()
+    for requested, entry in zip(ids, entries, strict=True):
+        _running(entry)
+        identity, name = entry["Id"], entry.get("Name")
+        config = entry.get("Config")
+        labels = config.get("Labels") if isinstance(config, dict) else None
+        if (not isinstance(name, str) or not re.fullmatch(rf"/{project}-[A-Za-z0-9_.-]+", name)
+                or not isinstance(labels, dict) or labels.get(label) != project
+                or name in names or identity in seen
+                or not (identity == requested or (re.fullmatch("[0-9a-f]{12}", requested)
+                        and re.fullmatch("[0-9a-f]{64}", identity) and identity.startswith(requested)))):
+            raise CampaignError("Docker identity mismatch or outside owned scope")
+        if kind:
+            if not re.fullmatch("[0-9a-f]{64}", identity) or entry["RestartCount"] != 0:
+                raise CampaignError("invalid or restarted kind container")
+            settings = entry.get("NetworkSettings")
+            networks = settings.get("Networks") if isinstance(settings, dict) else None
+            if (not isinstance(networks, dict) or not networks
+                    or any(not name.strip() or not isinstance(net, dict) for name, net in networks.items())):
+                raise CampaignError("invalid kind network inventory")
+            # Before attachment require evidence of the kind bridge or an
+            # isolated OCOR test network. An unrelated bridge gives no grace.
+            if not any(name in ("kind", "ocor-bootstrap_ocor-bootstrap")
+                       or name.startswith("ocor-poc-") for name in networks):
+                raise CampaignError("kind node outside owned network scope")
+        if not kind and (not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z",
+                                           entry["State"].get("StartedAt", ""))
+                         or not re.fullmatch("[0-9a-f]{64}", identity)):
+            raise CampaignError("missing Docker start or invalid container ID")
+        names.add(name)
+        seen.add(identity)
+    return entries
+
+
+def inspect_stack() -> dict[str, Any]:
+    return {entry["Name"]: entry for entry in _inventory(kind=False)}
+
+
+def _properties(text: str) -> dict[str, Any]:
+    fields: dict[str, str] = {}
+    for line in text.removesuffix("\n").split("\n"):
+        key, sep, value = line.partition("=")
+        if not sep or key in fields:
+            raise CampaignError("malformed or duplicate systemctl property")
+        fields[key] = value
+    if (fields.keys() != {"NRestarts", "MainPID", "ActiveState"}
+            or any(not re.fullmatch("[0-9]{1,10}", fields[k]) for k in ("NRestarts", "MainPID"))):
+        raise CampaignError("missing or invalid systemctl property")
+    pid, restarts = int(fields["MainPID"]), int(fields["NRestarts"])
+    if pid > 2**31 - 1 or restarts > 2**32 - 1:
+        raise CampaignError("out-of-range systemctl counter")
+    return {"restarts": restarts, "active": fields["ActiveState"], "pid": pid}
+
+
+def _validate_runtime(identity: str, values: Any) -> None:
+    if (not isinstance(identity, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*:(containerd|kubelet)", identity)
+            or not isinstance(values, dict) or not _counter(values.get("pid"))
+            or not _counter(values.get("restarts")) or type(values.get("admitted", True)) is not bool
+            or values.get("active") not in ("active", "activating", "inactive", "failed", "deactivating",
+                                            "maintenance", "reloading", "refreshing")):
+        raise CampaignError("invalid Kubernetes service observation")
 
 
 def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:
-    """Observe systemd inside only the disposable OCOR kind nodes.
-
-    A containerd restart does not change Docker's container RestartCount.
-    Nodes may appear and disappear as the Kubernetes fixture starts and tears down.
-    """
-    ids = kind_observer.run_probe(["docker", "ps", "-q", "--filter", "label=io.x-k8s.kind.cluster=ocor-poc"],
-                         capture_output=True, text=True, timeout=10, check=True).stdout.split()
-    if not ids:
-        return {}
-    raw = kind_observer.run_probe(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
+    """Observe systemd inside only the disposable OCOR kind nodes."""
     current = {}
-    for node in json.loads(raw):
-        if (not node["Name"].startswith("/ocor-poc-")
-                or node["Config"]["Labels"].get("io.x-k8s.kind.cluster") != "ocor-poc"):
-            raise CampaignError("Kubernetes node outside owned scope")
+    for node in _inventory(kind=True):
+        admitted = "ocor-bootstrap_ocor-bootstrap" in node["NetworkSettings"]["Networks"]
         for service in ("containerd", "kubelet"):
-            result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,
-                                     "--property=ActiveState,MainPID,NRestarts"],
-                                    capture_output=True, text=True, timeout=10, check=True)
-            values = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
-            current[node["Id"] + ":" + service] = {
-                "restarts": int(values["NRestarts"]), "active": values["ActiveState"], "pid": int(values["MainPID"]),
-                # The immutable fixture connects this network only after
-                # kind create --wait succeeds, before any workload dispatch.
-                "admitted": "ocor-bootstrap_ocor-bootstrap" in node.get("NetworkSettings", {}).get("Networks", {})}
+            identity = node["Id"] + ":" + service
+            values = _properties(_probe_output(["docker", "exec", node["Id"], "systemctl", "show", service,
+                                                "--property=ActiveState,MainPID,NRestarts"], kind=True))
+            values["admitted"] = admitted
+            _validate_runtime(identity, values)
+            current[identity] = values
     return current
 
 
@@ -756,6 +1175,12 @@ def qualification_kind_binary(repository: Path) -> Path:
 
 
 def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[str, dict[str, Any]]) -> None:
+    for snapshot in (current, history):
+        if not isinstance(snapshot, dict):
+            raise CampaignError("invalid Kubernetes service inventory")
+        for identity, values in snapshot.items():
+            _validate_runtime(identity, values)
+    updates = {}
     for identity, after in current.items():
         before = history.get(identity)
         initializing_kubelet = identity.endswith(":kubelet") and not after.get("admitted", True) and before is None
@@ -764,7 +1189,7 @@ def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[
                 or (before is not None and (after["active"] != "active" or after["pid"] != before["pid"]))):
             raise CampaignError(f"Kubernetes service restarted or failed: {identity}")
         if not initializing_kubelet and after["active"] == "active" and after["pid"] > 0:
-            history[identity] = after
+            updates[identity] = after
 
     # Absence in docker ps is not proof of an intended teardown. Every UUID
     # previously observed must have the same v2 remover/destroy proof.
@@ -773,6 +1198,7 @@ def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[
         kind_observer.confirm_missing_node(node)
     for identity in missing:
         del history[identity]
+    history.update(updates)
 
 
 def collect_kubernetes_diagnostics(output: Path) -> None:
@@ -791,16 +1217,42 @@ def collect_kubernetes_diagnostics(output: Path) -> None:
 
 
 def stop(process: subprocess.Popen[Any], *, resume: bool = False) -> None:
-    if process.poll() is not None:
-        return
-    os.killpg(process.pid, signal.SIGINT)
-    if resume:
-        os.killpg(process.pid, signal.SIGCONT)
+    failure: OSError | subprocess.SubprocessError | None = None
     try:
-        process.wait(timeout=60)
-    except subprocess.TimeoutExpired:
+        if process.poll() is not None:
+            return
+        os.killpg(process.pid, signal.SIGINT)
+        if resume:
+            os.killpg(process.pid, signal.SIGCONT)
+    except ProcessLookupError:
+        # Exit between poll and signal still requires reaping.
+        pass
+    except OSError as exc:
+        failure = exc
+    if failure is None:
+        try:
+            process.wait(timeout=60)
+            return
+        except subprocess.TimeoutExpired:
+            pass
+        except (OSError, subprocess.SubprocessError) as exc:
+            failure = exc
+    try:
         os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except OSError as exc:
+        failure = exc
+        try:
+            process.kill()
+        except OSError:
+            pass
+    try:
         process.wait(timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise CampaignError("could not reap pytest process") from exc
+    if failure is not None:
+        raise CampaignError("pytest shutdown failed") from failure
 
 
 def main() -> int:
@@ -819,7 +1271,6 @@ def main() -> int:
     if args.observe_health:
         if not args.execute or not 1 <= args.observer_timeout <= FULL_SUITE_LIMIT_SECONDS + 60:
             parser.error("health observation requires --execute and a bounded timeout")
-        return run_health_observer(args.output_dir.resolve(), args.observer_timeout, args.observer_since or int(time.time()))
     if bool(args.repository) != bool(args.expected_head):
         parser.error("--repository and --expected-head must be supplied together")
     if args.shard_count is not None and args.shard_count < 2:
@@ -830,6 +1281,30 @@ def main() -> int:
         parser.error("--aggregate requires --shard-count and --execute")
     if args.shard_count is not None and args.shard_index is None and not args.aggregate:
         parser.error("--shard-count requires --shard-index or --aggregate")
+    output = None
+    try:
+        if args.observe_health:
+            return run_health_observer(args.output_dir.resolve(), args.observer_timeout, args.observer_since or int(time.time()))
+        output = args.output_dir.resolve()
+        if args.execute:
+            output.mkdir(parents=True, exist_ok=True)
+        return _campaign(args, output)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, OverflowError) as exc:
+        mode = ("OBSERVE_HEALTH" if args.observe_health else "CHECK_ONLY" if not args.execute
+                else "AGGREGATE" if args.aggregate else "SHARD" if args.shard_index else "FULL")
+        message = type(exc).__name__ if mode in {"FULL", "SHARD"} else str(exc) or type(exc).__name__
+        failure = {"status": "FAIL", "mode": mode, "error": message,
+                   "error_type": type(exc).__name__}
+        if output is not None and args.execute and not args.observe_health:
+            try:
+                (output / "campaign_result.json").write_text(json.dumps(failure, indent=2, sort_keys=True) + "\n")
+            except (OSError, ValueError) as write_error:
+                failure["summary_error"] = type(write_error).__name__
+        print(json.dumps(failure))
+        return 1
+
+
+def _campaign(args: argparse.Namespace, output: Path) -> int:
     repository = Path(__file__).resolve().parents[1]
     suite_repository = args.repository.resolve() if args.repository else repository
     required_modules = ["test_ocor_dev_0048"]
@@ -840,22 +1315,74 @@ def main() -> int:
             verify_revision(suite_repository, args.expected_head)
         print(json.dumps({"status": "PASS", "mode": "CHECK_ONLY", "repository": str(suite_repository), "suite": "ocor-runtime/tests/", "limit_seconds": FULL_SUITE_LIMIT_SECONDS}))
         return 0
-    output = args.output_dir.resolve()
-    output.mkdir(parents=True, exist_ok=True)
     if args.aggregate:
-        try:
-            if args.expected_head:
-                verify_revision(suite_repository, args.expected_head)
-            summary = aggregate(args.aggregate.resolve(), suite_repository, args.shard_count, output, required_modules=required_modules)
-            if args.expected_head:
-                verify_revision(suite_repository, args.expected_head)
-        except (CampaignError, OSError, subprocess.SubprocessError) as exc:
-            (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\n")
-            print(json.dumps({"status": "FAIL", "error": str(exc)}))
-            return 1
+        if args.expected_head:
+            verify_revision(suite_repository, args.expected_head)
+        summary = aggregate(args.aggregate.resolve(), suite_repository, args.shard_count, output, required_modules=required_modules)
+        if args.expected_head:
+            verify_revision(suite_repository, args.expected_head)
         print(json.dumps(summary))
         return 0
-    junit = output / "runtime_junit_post_approval.xml"
+    # A private sibling keeps raw output outside the artifact tree and the
+    # sanitized snapshot on the destination filesystem for atomic replacement.
+    target = output / "campaign_result.json"
+    target.unlink(missing_ok=True)
+    for name in _PRIVATE_REPORTS:
+        (output / name).unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent, prefix=".campaign-") as work:
+        result = _run_tests(args, output, Path(work), repository, suite_repository, required_modules)
+    target.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    print(json.dumps(result, allow_nan=False))
+    return 0 if result["status"] == "PASS" else 1
+
+
+_PRIVATE_REPORTS = (
+    "post_remediation_runtime.log", "runtime_junit_post_approval.xml",
+    "kubernetes-diagnostics.log", "docker-stats.log", "kubernetes-runtime.log",
+    "kind-teardown-observations.json",
+)
+
+
+def _redaction_inputs(repository: Path) -> dict[str, str]:
+    env_file = repository / ".ocor/bootstrap.env"
+    if env_file.parent.is_symlink() or os.environ.get("OCOR_BOOTSTRAP_ENV", str(env_file)) != str(env_file):
+        raise CampaignError("unexpected bootstrap path")
+    values = bootstrap_ci._credentials(repository, env_file)
+    password = values["OCOR_LOCAL_POSTGRES_PASSWORD"]
+    dsn = f"postgresql://ocor:{password}@127.0.0.1:55433/ocor"
+    if os.environ.get("OCOR_LIVE_POSTGRES_DSN", dsn) != dsn:
+        raise CampaignError("inconsistent bootstrap DSN")
+    return values
+
+
+def _secret_values(credentials: dict[str, str]) -> list[str]:
+    return [value for key, value in credentials.items() if key != "OCOR_SPIRE_BOOTSTRAP_DIR"]
+
+
+def _check_inputs(repository: Path, credentials: dict[str, str]) -> None:
+    if _redaction_inputs(repository) != credentials:
+        raise CampaignError("redaction inputs changed")
+
+
+def _publish_report(repository: Path, source: Path, output: Path, credentials: dict[str, str]) -> None:
+    _check_inputs(repository, credentials)
+    secrets = _secret_values(credentials)
+    # Never rename the producer's inode. A descendant could still hold an
+    # open descriptor even after the pytest process has been reaped.
+    with tempfile.TemporaryDirectory(dir=source.parent) as stage:
+        snapshot = Path(stage) / (source.name if source.suffix != ".json" else "snapshot.json")
+        shutil.copyfile(source, snapshot)
+        redact_campaign_log(repository, snapshot)
+        safe = snapshot.read_text()
+        _check_inputs(repository, credentials)
+        if redact(safe, secrets) != safe:
+            raise CampaignError("redaction inputs changed or output incomplete")
+        os.replace(snapshot, output / source.name)
+
+
+def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository: Path,
+               suite_repository: Path, required_modules: list[str]) -> dict[str, Any]:
+    junit = private / "runtime_junit_post_approval.xml"
     sharded = args.shard_index is not None
     limit, threshold = (PART_LIMIT_SECONDS, PART_REBALANCE_SECONDS) if sharded else (FULL_SUITE_LIMIT_SECONDS, PO_DECISION_THRESHOLD_SECONDS)
     selection = ["tests/"]
@@ -865,6 +1392,11 @@ def main() -> int:
     observer_thread = None
     health_observer = None
     decision_required = False
+    shutdown_attempted = False
+    cleanup_errors: list[str] = []
+    # No producer (including the failure diagnostics) may start without a complete map.
+    credentials = _redaction_inputs(repository)
+    secrets = _secret_values(credentials)
     try:
         if args.expected_head:
             verify_revision(suite_repository, args.expected_head)
@@ -872,17 +1404,19 @@ def main() -> int:
             # Select explicit node IDs (never deselect) and prove pytest collects
             # exactly that selection before any test runs.
             collected = collect_nodeids(suite_repository / "ocor-runtime", ["tests/"])
-            parts = partition(collected, args.shard_count)
+            plan = check_partition_budget(collected, args.shard_count)
+            parts = plan["parts"]
             selection = parts[args.shard_index - 1]
             if collect_part_selection(suite_repository / "ocor-runtime", selection, output / "part-selection.json") != selection:
                 raise CampaignError("part selection does not collect exactly its node IDs")
             (output / "partition.json").write_text(json.dumps({
                 "collected_count": len(collected), "collected_sha256": collection_digest(collected),
                 "partition_sha256": partition_digest(parts), "selected": selection,
-                "selected_weight_seconds": sum(node_weight(node) for node in selection),
+                "selected_weight_seconds": plan["predicted_seconds"][args.shard_index - 1],
+                "weights_sha256": plan["weights_sha256"],
                 "shard_count": args.shard_count, "shard_index": args.shard_index}, indent=2, sort_keys=True) + "\n")
             required_modules = []
-            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json")
+            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json", junit=junit)
         else:
             command.extend(selection)
         initial = inspect_stack()
@@ -890,10 +1424,10 @@ def main() -> int:
             raise CampaignError(f"expected {MANDATORY_CONTAINERS} mandatory containers, found {len(initial)}")
         check_stack(initial, initial)
         recorder = SessionRecorder(repository)
-        health_observer = start_health_observer(output, limit)
+        health_observer = start_health_observer(output, limit, credentials)
         kubernetes_history: dict[str, dict[str, Any]] = {}
         start = time.monotonic()
-        with (output / "post_remediation_runtime.log").open("w") as log:
+        with (private / "post_remediation_runtime.log").open("w") as log:
             process = subprocess.Popen(command, cwd=suite_repository / "ocor-runtime",
                                        env=pytest_environment(suite_repository / "ocor-runtime"),
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -901,7 +1435,7 @@ def main() -> int:
             while process.poll() is None:
                 check_stack(initial, inspect_stack())
                 current = inspect_kubernetes_runtimes()
-                with (output / "kubernetes-runtime.log").open("a") as runtime_log:
+                with (private / "kubernetes-runtime.log").open("a") as runtime_log:
                     runtime_log.write(json.dumps(current, sort_keys=True) + "\n")
                 check_kubernetes_runtimes(kubernetes_history, current)
                 decision_required = check_deadline(time.monotonic() - start, limit=limit, threshold=threshold) or decision_required
@@ -913,65 +1447,103 @@ def main() -> int:
             raise CampaignError(f"pytest exit code {process.returncode}")
         if args.expected_head:
             verify_revision(suite_repository, args.expected_head)
-        result = {"status": "PASS", "counts": check_junit(junit, required_modules=required_modules), "duration_seconds": time.monotonic() - start, "candidate_head": args.expected_head, "required_modules": required_modules, "po_decision_required": decision_required}
+        _, counts, cases = _junit_snapshot(junit, part=sharded, required_modules=required_modules)
+        result = {"status": "PASS", "counts": counts, "duration_seconds": time.monotonic() - start, "candidate_head": args.expected_head, "required_modules": required_modules, "po_decision_required": decision_required}
         if sharded:
-            if sorted(junit_cases(junit)) != sorted(junit_identity(node) for node in selection):
+            if sorted(cases) != sorted(junit_identity(node) for node in selection):
                 raise CampaignError("part JUnit differs from its selection")
             shutil.copyfile(suite_repository / "ocor-runtime/.coverage", output / "runtime_coverage.data")
             result.update({"shard_index": args.shard_index, "shard_count": args.shard_count, "limit_seconds": limit,
                            "rebalance_required": decision_required, "po_decision_required": False})
-        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-        print(json.dumps(result))
-        return 0
     except (CampaignError, kind_observer.TeardownObservationError, OSError, subprocess.SubprocessError, KeyError, ValueError) as exc:
         # Suspend the owned pytest process group immediately. Preserve the node
         # for diagnostics, then deliver SIGINT before resuming fixture teardown.
         frozen = False
-        if process is not None and process.poll() is None:
-            try:
+        try:
+            if process is not None and process.poll() is None:
                 os.killpg(process.pid, signal.SIGSTOP)
                 frozen = True
-            except ProcessLookupError:
-                pass
+        except ProcessLookupError:
+            pass
+        except OSError as signal_error:
+            cleanup_errors.append(type(signal_error).__name__)
         try:
-            collect_kubernetes_diagnostics(output / "kubernetes-diagnostics.log")
-            if (repository / ".ocor/bootstrap.env").exists():
-                redact_campaign_log(repository, output / "kubernetes-diagnostics.log")
+            diagnostics = private / "kubernetes-diagnostics.log"
+            collect_kubernetes_diagnostics(diagnostics)
+            _publish_report(repository, diagnostics, output, credentials)
+        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:
+            cleanup_errors.append(type(diagnostic_error).__name__)
         finally:
             if process is not None:
-                stop(process, resume=frozen)
-        collect_stack_diagnostics(repository, output / "docker-stats.log")
+                shutdown_attempted = True
+                try:
+                    stop(process, resume=frozen)
+                except (CampaignError, OSError, subprocess.SubprocessError) as stop_error:
+                    cleanup_errors.append(str(stop_error))
+        try:
+            stats = private / "docker-stats.log"
+            collect_stack_diagnostics(repository, stats)
+            if stats.exists():
+                _publish_report(repository, stats, output, credentials)
+        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:
+            cleanup_errors.append(type(stack_error).__name__)
         result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}
-        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-        print(json.dumps(result))
-        return 1
     finally:
-        if process is not None:
-            stop(process)
+        # Each mandatory release is independent. Keep trying even when an
+        # earlier wait failed, without publishing an optimistic verdict.
+        if process is not None and not shutdown_attempted:
+            try:
+                stop(process)
+            except (CampaignError, OSError, subprocess.SubprocessError) as stop_error:
+                cleanup_errors.append(str(stop_error))
         finish_health_observer(health_observer, output)
         if observer_thread is not None:
-            kind_observer.stop_sampler(observer_thread)
-            (output / "kind-teardown-observations.json").write_text(json.dumps({
-                "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,
-                "window_seconds": kind_observer.WINDOW_SECONDS,
-                "remover_observations": kind_observer.REMOVER_OBSERVATIONS,
-                "probe_observations": kind_observer.PROBE_OBSERVATIONS,
-                "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,
-            }, indent=2, sort_keys=True) + "\n")
-        recorder_error = None
+            try:
+                kind_observer.stop_sampler(observer_thread)
+            except (OSError, RuntimeError) as exc:
+                cleanup_errors.append(f"sampler: {type(exc).__name__}")
+            try:
+                observations = private / "kind-teardown-observations.json"
+                observations.write_text(json.dumps({
+                    "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,
+                    "window_seconds": kind_observer.WINDOW_SECONDS,
+                    "remover_observations": kind_observer.REMOVER_OBSERVATIONS,
+                    "probe_observations": kind_observer.PROBE_OBSERVATIONS,
+                    "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,
+                }, indent=2, sort_keys=True, allow_nan=False) + "\n")
+                _publish_report(repository, observations, output, credentials)
+            except (OSError, TypeError, ValueError, RuntimeError) as exc:
+                cleanup_errors.append(f"sampler export: {type(exc).__name__}")
         if recorder is not None:
             try:
                 recorder.finish()
             except (OSError, ValueError, subprocess.SubprocessError, RuntimeError, KeyError, TypeError, AttributeError) as exc:
-                recorder_error = str(exc)
-                (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "error": recorder_error}, indent=2, sort_keys=True) + "\n")
+                cleanup_errors.append(f"recorder: {type(exc).__name__}")
         if process is not None:
-            redact_campaign_log(repository, output / "post_remediation_runtime.log")
-            if junit.exists():
-                redact_campaign_log(repository, junit)
-        if recorder_error is not None:
-            print(json.dumps({"status": "FAIL", "error": recorder_error}))
-            return 1
+            for path in (private / "post_remediation_runtime.log", junit, private / "kubernetes-runtime.log"):
+                try:
+                    if path.name == "kubernetes-runtime.log" and not path.exists():
+                        continue
+                    _publish_report(repository, path, output, credentials)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    cleanup_errors.append(f"redaction {path.name}: {type(exc).__name__}")
+
+    if cleanup_errors:
+        if result["status"] == "PASS":
+            result = {"status": "FAIL", "error": "campaign cleanup failed",
+                      "po_decision_required": decision_required}
+        result["cleanup_errors"] = cleanup_errors
+    # Recheck even after the last replace and on the successful path.
+    try:
+        _check_inputs(repository, credentials)
+    except (OSError, ValueError, RuntimeError):
+        return {"status": "FAIL", "error": "campaign diagnostics redaction failed",
+                "po_decision_required": decision_required}
+    if result["status"] == "FAIL":
+        result["error"] = redact(result["error"], secrets)
+        if cleanup_errors:
+            result["cleanup_errors"] = [redact(message, secrets) for message in cleanup_errors]
+    return result
 
 
 if __name__ == "__main__":

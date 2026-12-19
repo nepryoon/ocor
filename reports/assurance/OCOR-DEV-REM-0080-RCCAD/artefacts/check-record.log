@@ -1,0 +1,54 @@
+import hashlib,json,subprocess,sys
+from pathlib import Path
+p=Path("reports/assurance/OCOR-DEV-REM-0080-RCCAD/OCOR-DEV-REM-0080.json")
+r=json.loads(p.read_bytes())
+def git(*a):return subprocess.check_output(['git',*a]).decode().strip()
+def sha(b):return hashlib.sha256(b).hexdigest()
+def load(key):return json.loads((p.parent/'artefacts'/key).read_bytes())
+roles=r['roles']
+review=r['preventive_review']
+src=load('review.json')
+code=r['commit']
+q=r['qualification']
+campaign=load('campaign-result.json')
+gate=load('local-gates.json')
+checks=[
+ roles['implementers']==r['implementers'],
+ roles['excluded_providers']==sorted({x['provider'] for x in r['implementers']})==['OpenAI','xAI'],
+ roles['reviewer']==review['reviewer']==src['reviewer']==None,
+ review['reserve'] is None and review['provider'] is None,
+ roles['verifier']==r['independent_verification']['verifier'],
+ review['request_id']==src['request_id']==r['unit']+'-'+src['head_sha'][:12]+'-pre',
+ review['verdict']==src['verdict']=='SKIPPED',
+ review['head_sha']==src['head_sha']==git('rev-parse',code+'^'),
+ review['sha256']==sha((p.parent/'artefacts/review.json').read_bytes()),
+ r['tests']['green']['commit']==r['trial']['parents'][0]==r['implementation_commit'],
+ git('merge-base',r['base_sha'],code)==r['base_sha']==gate['base'],
+ git('merge-base',code,'HEAD')==code,
+ q['execution_commit']==campaign['head']==gate['head']==load('precheck.json')['head']==code,
+ not git('diff','--name-only',r['implementation_commit'],code,'--',*r['inputs']),
+ r['repair_cycle']==0 and q['status']==campaign['status']=='PASS',
+ q['counts']==campaign['counts'] and q['union']==campaign['union'],
+ not [x for x in gate['steps'] if x['status']=='FAIL'],
+ all(sha(x['stdout_stderr'].encode())==x['log_sha256'] for x in gate['steps'] if x['status']=='PASS'),
+ all(git('rev-parse',code+':'+f)==git('rev-parse','HEAD:'+f) for f in r['inputs']),
+]
+assert all(checks),[i for i,item in enumerate(checks) if not item]
+rows=r['self_check']['rows']
+counts={'PASS':0,'FIXED':0,'N/A':0}
+nodes=set()
+for row in rows:
+ assert all(row[k] for k in ['file','function','paths','tests','oracle'])
+ assert row['function'] in Path(row['file']).read_text()
+ assert set(row['cells'])==set('utf8 types finite resources normative'.split())
+ for k,v in row['cells'].items():
+  tag,why=v.split(' ',1)
+  assert len(why)>15 and why.endswith('.')
+  if k in ('utf8','types','finite') and row['rereads']:assert tag!='N/A'
+  if tag=='FIXED':assert 'classe' in why
+  counts[tag]+=1
+ nodes.update(row['tests'])
+found=subprocess.check_output([sys.executable,'-m','pytest','--collect-only','-q','-p','no:cacheprovider',*sorted(nodes)],timeout=120).decode().splitlines()
+assert {x for x in found if '::' in x}==nodes
+assert all(sha(Path(path).read_bytes())==d for path,d in r['artifact_digests'].items())
+print(json.dumps(dict(role_checks=len(checks),rows=len(rows),cells=counts,tests=len(nodes),errors=[],table_sha256=sha(json.dumps(rows,sort_keys=True).encode())),sort_keys=True))

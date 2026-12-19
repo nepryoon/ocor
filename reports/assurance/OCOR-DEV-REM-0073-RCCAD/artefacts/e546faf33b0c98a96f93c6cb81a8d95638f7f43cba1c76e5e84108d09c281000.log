@@ -1,0 +1,66 @@
+...............................FF.                                       [100%]
+=================================== FAILURES ===================================
+_____ test_campaign_weights_generator_rejects_bad_source[float-repository] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-55/test_campaign_weights_generato31')
+defect = 'float-repository'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x735a72ace9f0>
+
+    @pytest.mark.parametrize('defect', (
+        'missing', 'missing-xml', 'xml', 'json', 'duplicate', 'different', 'NaN', 'Infinity',
+        '-1', '1e9999', '', '0.0000000001', 'totals', 'skipped', 'failure', 'error', 'failed',
+        'collection', 'partition', 'union', 'duration', 'boolean', 'group', 'head', 'hash',
+        'provenance', 'repository', 'no-overlap', 'zero-local', 'size',
+        'float-repository', 'spurious-suite-child', 'malformed-parts',
+    ))
+    def test_campaign_weights_generator_rejects_bad_source(tmp_path, defect, monkeypatch):
+        import generate_campaign_weights as weights
+    
+        metadata, archives = measured_sources(tmp_path, defect)
+        local = None
+        if defect == 'missing':
+            archives.pop()
+        if defect == 'size':
+            monkeypatch.setattr(weights, 'MAX_DEPOSIT', 1)
+        if defect in ('no-overlap', 'zero-local'):
+            local = tmp_path / 'local.xml'
+            local.write_bytes(timing_xml([('test_new', '2')] if defect == 'no-overlap' else [('test_a','0')]))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:1613: Failed
+___ test_campaign_weights_generator_rejects_bad_source[spurious-suite-child] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-55/test_campaign_weights_generato32')
+defect = 'spurious-suite-child'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x735a72ac68d0>
+
+    @pytest.mark.parametrize('defect', (
+        'missing', 'missing-xml', 'xml', 'json', 'duplicate', 'different', 'NaN', 'Infinity',
+        '-1', '1e9999', '', '0.0000000001', 'totals', 'skipped', 'failure', 'error', 'failed',
+        'collection', 'partition', 'union', 'duration', 'boolean', 'group', 'head', 'hash',
+        'provenance', 'repository', 'no-overlap', 'zero-local', 'size',
+        'float-repository', 'spurious-suite-child', 'malformed-parts',
+    ))
+    def test_campaign_weights_generator_rejects_bad_source(tmp_path, defect, monkeypatch):
+        import generate_campaign_weights as weights
+    
+        metadata, archives = measured_sources(tmp_path, defect)
+        local = None
+        if defect == 'missing':
+            archives.pop()
+        if defect == 'size':
+            monkeypatch.setattr(weights, 'MAX_DEPOSIT', 1)
+        if defect in ('no-overlap', 'zero-local'):
+            local = tmp_path / 'local.xml'
+            local.write_bytes(timing_xml([('test_new', '2')] if defect == 'no-overlap' else [('test_a','0')]))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:1613: Failed
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source[float-repository]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source[spurious-suite-child]
+2 failed, 32 passed, 143 deselected in 0.62s

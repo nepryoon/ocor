@@ -1920,11 +1920,48 @@ IMPORT_EXIT_IGNORES = (
     "reports/tests/test_v12_semantics.py",
 )
 _RELAY = "reports/tests/test_rem0032_relay_probe.py"
-LIVE_RELAY_NODE_IDS = (
+_TRANSIT = "reports/tests/test_rem0071_openbao_transit_initialization.py::"
+LIVE_NODE_IDS = (
     _RELAY + "::test_dead_relay_after_start_period_turns_unhealthy_within_bound",
     _RELAY + "::test_red_task_stage_probe_turns_relays_unhealthy_under_cpu_limit",
     _RELAY + "::test_green_probe_keeps_every_relay_healthy_under_cpu_limit",
+    # The Transit module was already live at the base and unregistered there.
+    _TRANSIT + "test_concurrent_initialisers_confirm_real_mount_and_keys",
+    _TRANSIT + "test_incompatible_existing_key_fails_closed[enc]",
+    _TRANSIT + "test_incompatible_existing_key_fails_closed[sign]",
+    _TRANSIT + "test_existing_non_transit_mount_is_rejected_before_key_creation",
+    _TRANSIT + "test_http_400_with_mount_still_absent_is_rejected",
+    _TRANSIT + "test_denied_mount_read_is_fatal",
+    _TRANSIT + "test_existing_compatible_keys_are_unchanged",
+    # REM-0075 adds the live SPIRE denial module.
+    "reports/tests/test_rem0075_spire_live_denials.py::test_positive_profiles_register_and_fetch[once]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_positive_profiles_register_and_fetch[wait]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[once-zero_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[once-two_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[once-wrong_domain]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[wait-zero_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[wait-two_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[wait-wrong_domain]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[zero_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[two_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[wrong_domain]",
 )
+# These IDs are independent of pytest's marker assignment, including parameter IDs.
+TRANSIT_FAST_IDS = {
+    _TRANSIT + "test_unavailable_openbao_is_fatal",
+    _TRANSIT + "test_invalid_openbao_http_response_reports_typed_error[error0]",
+    _TRANSIT + "test_invalid_openbao_http_response_reports_typed_error[error1]",
+    _TRANSIT + "test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+    _TRANSIT + "test_valid_utf8_and_surrogate_pair_are_accepted",
+    *(
+        _TRANSIT + f"test_malformed_openbao_response_is_a_typed_error[{case}]"
+        for case in (
+            r"\xff", "{", "null", "[]", '{"value":NaN}', '{"value":Infinity}',
+            '{"value":-Infinity}', '{"value":1e999}', r'{"data":{"k":"\ud800"}}',
+            r'{"data":{"\udfff":0}}', "json-nesting",
+        )
+    ),
+}
 MIXED_MODULE_REMAINS = _RELAY + "::test_everything_else_is_identical_to_the_0049_task_stage"
 
 
@@ -2052,6 +2089,39 @@ def test_unreadable_source_stays_unmarked_beside_a_marked_neighbour():
     assert _marker_names(orphan) == []
 
 
+def _assert_reports_partition(full, live, rest):
+    assert tuple(live) == LIVE_NODE_IDS
+    assert tuple(node for node in full if node in LIVE_NODE_IDS) == LIVE_NODE_IDS
+    assert MIXED_MODULE_REMAINS in rest
+    assert MIXED_MODULE_REMAINS not in live
+    assert len(TRANSIT_FAST_IDS) == 16
+    assert {node for node in rest if node.startswith(_TRANSIT)} == TRANSIT_FAST_IDS
+    assert set(LIVE_NODE_IDS).isdisjoint(rest)
+    assert set(live).isdisjoint(rest)
+    assert set(live) | set(rest) == set(full)
+    assert len(live) + len(rest) == len(full) == len(set(full))
+
+
+def test_reports_partition_rejects_inventory_changes():
+    live = list(LIVE_NODE_IDS)
+    rest = [MIXED_MODULE_REMAINS, *sorted(TRANSIT_FAST_IDS)]
+    _assert_reports_partition(live + rest, live, rest)
+    for i, node in enumerate(live):
+        missing = live[:i] + live[i + 1:]
+        extra = live[:i] + ["reports/tests/other.py::test_new"] + live[i:]
+        duplicate = live[:i] + [node] + live[i:]
+        moved = missing + [node] if i == 0 else [node] + missing
+        for changed in (missing, extra, duplicate, moved):
+            with pytest.raises(AssertionError):
+                _assert_reports_partition(changed + rest, changed, rest)
+        with pytest.raises(AssertionError):
+            _assert_reports_partition(live + rest, live, rest + [node])
+    for node in rest:
+        reduced = [other for other in rest if other != node]
+        with pytest.raises(AssertionError):
+            _assert_reports_partition(live + reduced, live, reduced)
+
+
 def test_five_ignores_partition_live_stack_from_the_reports_collection():
     code, full, command = _reports_collection(None)
     live_code, live, live_command = _reports_collection("requires_live_stack")
@@ -2069,13 +2139,7 @@ def test_five_ignores_partition_live_stack_from_the_reports_collection():
             if arg.startswith("--ignore=")
         )
     assert (code, live_code, rest_code) == (0, 0, 0)
-    assert tuple(live) == LIVE_RELAY_NODE_IDS
-    assert MIXED_MODULE_REMAINS in rest
-    assert MIXED_MODULE_REMAINS not in live
-    assert set(LIVE_RELAY_NODE_IDS).isdisjoint(rest)
-    assert set(live).isdisjoint(rest)
-    assert set(live) | set(rest) == set(full)
-    assert len(live) + len(rest) == len(full) == len(set(full))
+    _assert_reports_partition(full, live, rest)
     root = Path(__file__).resolve().parents[2]
     for path in IMPORT_EXIT_IGNORES:
         assert (root / path).is_file()

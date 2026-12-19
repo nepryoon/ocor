@@ -1,0 +1,810 @@
+.FFFFF..FF....FFFF.......F.............FF.FFFFFF.FFFFF.                  [100%]
+=================================== FAILURES ===================================
+____________________ test_parity_weights_and_readers[tests] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader1')
+fault = 'tests'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+                with pytest.raises(GUARD.CampaignError):
+                    reader(local)
+        if fault is None:
+            raw, _ = weights.generate(metadata, archives, local)
+            assert GUARD.WeightProfile(raw).means['tests.example::test_é'] == 0.1
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2337: Failed
+___________________ test_parity_weights_and_readers[errors] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader2')
+fault = 'errors'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+                with pytest.raises(GUARD.CampaignError):
+                    reader(local)
+        if fault is None:
+            raw, _ = weights.generate(metadata, archives, local)
+            assert GUARD.WeightProfile(raw).means['tests.example::test_é'] == 0.1
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2337: Failed
+__________________ test_parity_weights_and_readers[failures] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader3')
+fault = 'failures'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+                with pytest.raises(GUARD.CampaignError):
+                    reader(local)
+        if fault is None:
+            raw, _ = weights.generate(metadata, archives, local)
+            assert GUARD.WeightProfile(raw).means['tests.example::test_é'] == 0.1
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2337: Failed
+___________________ test_parity_weights_and_readers[skipped] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader4')
+fault = 'skipped'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+                with pytest.raises(GUARD.CampaignError):
+                    reader(local)
+        if fault is None:
+            raw, _ = weights.generate(metadata, archives, local)
+            assert GUARD.WeightProfile(raw).means['tests.example::test_é'] == 0.1
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2337: Failed
+____________________ test_parity_weights_and_readers[time] _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader5')
+fault = 'time'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+                with pytest.raises(GUARD.CampaignError):
+                    reader(local)
+        if fault is None:
+            raw, _ = weights.generate(metadata, archives, local)
+            assert GUARD.WeightProfile(raw).means['tests.example::test_é'] == 0.1
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2337: Failed
+_________________ test_parity_weights_and_readers[testsuites] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader8')
+fault = 'testsuites'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+>               with pytest.raises(GUARD.CampaignError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2331: Failed
+__________________ test_parity_weights_and_readers[testsuite] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader9')
+fault = 'testsuite'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+                with pytest.raises(GUARD.CampaignError):
+                    reader(local)
+        if fault is None:
+            raw, _ = weights.generate(metadata, archives, local)
+            assert GUARD.WeightProfile(raw).means['tests.example::test_é'] == 0.1
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2337: Failed
+________________ test_parity_weights_and_readers[class-bracket] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader14')
+fault = 'class-bracket'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+>               with pytest.raises(GUARD.CampaignError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2331: Failed
+_______________ test_parity_weights_and_readers[class-separator] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader15')
+fault = 'class-separator'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+>               with pytest.raises(GUARD.CampaignError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2331: Failed
+_____________ test_parity_weights_and_readers[function-separator] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader16')
+fault = 'function-separator'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+>               with pytest.raises(GUARD.CampaignError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2331: Failed
+_______________ test_parity_weights_and_readers[blank-function] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_weights_and_reader17')
+fault = 'blank-function'
+
+    @pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+    def test_parity_weights_and_readers(tmp_path, fault):
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+        for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            if fault is None:
+                assert reader(local)
+            else:
+>               with pytest.raises(GUARD.CampaignError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2331: Failed
+______________________ test_parity_aggregate[testsuites] _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_aggregate_testsuit0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe49aa3f0>
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe49aa960>
+fault = 'testsuites'
+
+    @pytest.mark.parametrize('fault', PARITY_FAULTS)
+    def test_parity_aggregate(tmp_path, monkeypatch, capsys, fault):
+        files, _, output = supervisor_parts(tmp_path, monkeypatch)
+        files[0].write_bytes(parity_tree(files[0].read_bytes(), fault))
+>       supervisor_failure(output, capsys)
+
+reports/tests/test_qualifying_campaign_guard.py:2353:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+output = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_aggregate_testsuit0/aggregate')
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe49aa960>
+
+    def supervisor_failure(output, capsys):
+        import json
+>       assert GUARD.main() == 1
+E       assert 0 == 1
+E        +  where 0 = <function main at 0x758fe3be65c0>()
+E        +    where <function main at 0x758fe3be65c0> = GUARD.main
+
+reports/tests/test_qualifying_campaign_guard.py:1972: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"weights_sha256": "65a2e28fe98172b290b9d4185da295e838e468ce63bb16573ce8e6d2bead2d38", "weights_refresh_required": true, "unmeasured_fraction": 0.9466666666666667, "status": "PASS", "mode": "AGGREGATE", "shard_count": 3, "parts": [{"shard_index": 1, "tests": 1, "duration_seconds": 601.0, "predicted_seconds": 1200.0, "selected_sha256": "9ffdc2d9a30003586da045d46d320ec452fc41d28ee5c417947161cd8a8fa56e"}, {"shard_index": 2, "tests": 43, "duration_seconds": 602.0, "predicted_seconds": 59.179500000000004, "selected_sha256": "f4b9fcbd270804a64dc5d6901aae83e1b64e6ed23d7c42b991b9ac4e358a4c0c"}, {"shard_index": 3, "tests": 31, "duration_seconds": 603.0, "predicted_seconds": 55.15997222222222, "selected_sha256": "4e23dc01fd3ae32226b04cab7a9121a68be7ea08510003d7289475f97af21712"}], "union": {"collected": 75, "executed": 75, "missing": [], "duplicated": [], "unexpected": []}, "counts": {"tests": 75, "failures": 0, "errors": 0, "skipped": 0}, "collected_sha256": "c13c127a669657b688bc253dce760d8bd315b80ec0106440e42001c06531d8f2", "partition_sha256": "6e8e9b99372f79691e7d55521c36e982db80ed19f0983e525cd5d1ca6889457b", "required_modules": ["test_ocor_dev_0048", "test_ocor_dev_0049"], "longest_part_seconds": 603.0, "rebalance_required": false}
+_________________________ test_parity_binary64[1e-324] _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_binary64_1e_324_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe49aa090>
+token = '1e-324'
+
+    @pytest.mark.parametrize('token', ['0e-9999', '-0.00e-500', '1e-323', '5e-324',
+                                       '1e-324', '-1e-9999', '1.2e9999', '0.001e-321'])
+    def test_parity_binary64(tmp_path, monkeypatch, token):
+        from decimal import Decimal
+        import generate_campaign_weights as weights
+
+        exact = Decimal(token)
+        converted = float(exact)
+        valid = abs(converted) <= sys.float_info.max and exact.is_zero() == (converted == 0)
+        profile = _weight_fixture(tmp_path, monkeypatch)
+        raw = profile.read_bytes().replace(b'"mean": 0.02', b'"mean": ' + token.encode())
+        assert raw != profile.read_bytes()
+        profile.write_bytes(raw)
+        if valid:
+            assert weights.document(raw)['functions']['a::test_a']['mean'] == converted
+            assert GUARD.load_weights().means['a::test_a'] == 0.1
+            assert GUARD._part_document(profile)
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2374: Failed
+________________________ test_parity_binary64[-1e-9999] ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_binary64__1e_9999_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe49b1eb0>
+token = '-1e-9999'
+
+    @pytest.mark.parametrize('token', ['0e-9999', '-0.00e-500', '1e-323', '5e-324',
+                                       '1e-324', '-1e-9999', '1.2e9999', '0.001e-321'])
+    def test_parity_binary64(tmp_path, monkeypatch, token):
+        from decimal import Decimal
+        import generate_campaign_weights as weights
+
+        exact = Decimal(token)
+        converted = float(exact)
+        valid = abs(converted) <= sys.float_info.max and exact.is_zero() == (converted == 0)
+        profile = _weight_fixture(tmp_path, monkeypatch)
+        raw = profile.read_bytes().replace(b'"mean": 0.02', b'"mean": ' + token.encode())
+        assert raw != profile.read_bytes()
+        profile.write_bytes(raw)
+        if valid:
+            assert weights.document(raw)['functions']['a::test_a']['mean'] == converted
+            assert GUARD.load_weights().means['a::test_a'] == 0.1
+            assert GUARD._part_document(profile)
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2374: Failed
+_______________________ test_parity_binary64[0.001e-321] _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_binary64_0_001e_320')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe486ce00>
+token = '0.001e-321'
+
+    @pytest.mark.parametrize('token', ['0e-9999', '-0.00e-500', '1e-323', '5e-324',
+                                       '1e-324', '-1e-9999', '1.2e9999', '0.001e-321'])
+    def test_parity_binary64(tmp_path, monkeypatch, token):
+        from decimal import Decimal
+        import generate_campaign_weights as weights
+
+        exact = Decimal(token)
+        converted = float(exact)
+        valid = abs(converted) <= sys.float_info.max and exact.is_zero() == (converted == 0)
+        profile = _weight_fixture(tmp_path, monkeypatch)
+        raw = profile.read_bytes().replace(b'"mean": 0.02', b'"mean": ' + token.encode())
+        assert raw != profile.read_bytes()
+        profile.write_bytes(raw)
+        if valid:
+            assert weights.document(raw)['functions']['a::test_a']['mean'] == converted
+            assert GUARD.load_weights().means['a::test_a'] == 0.1
+            assert GUARD._part_document(profile)
+        else:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2374: Failed
+____________________ test_parity_json_channels["\ud800":1] _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_json_channels___ud0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe486eb40>
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe486d250>
+fragment = b'"\\ud800":1'
+
+    @pytest.mark.parametrize('fragment', [
+        br'"\ud800":1', br'"extra":["\udfff"]', br'"x":{"\udfff":0}',
+        b'"x":-1e-9999', b'"x":1e-9999', b'"x":1e9999',
+    ])
+    def test_parity_json_channels(tmp_path, monkeypatch, capsys, fragment):
+        import generate_campaign_weights as weights
+
+        def corrupt(raw):
+            return b'{' + fragment + b',' + raw[1:]
+
+        assert weights.document(br'{"\ud83d\ude00":"\ud83d\ude00"}') == {'😀': '😀'}
+        metadata, archives = measured_sources(tmp_path)
+        original = metadata[0].read_bytes()
+        metadata[0].write_bytes(corrupt(original))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2395: Failed
+________________ test_parity_json_channels["extra":["\udfff"]] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_json_channels__ext0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe4ad6900>
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe4ad5af0>
+fragment = b'"extra":["\\udfff"]'
+
+    @pytest.mark.parametrize('fragment', [
+        br'"\ud800":1', br'"extra":["\udfff"]', br'"x":{"\udfff":0}',
+        b'"x":-1e-9999', b'"x":1e-9999', b'"x":1e9999',
+    ])
+    def test_parity_json_channels(tmp_path, monkeypatch, capsys, fragment):
+        import generate_campaign_weights as weights
+
+        def corrupt(raw):
+            return b'{' + fragment + b',' + raw[1:]
+
+        assert weights.document(br'{"\ud83d\ude00":"\ud83d\ude00"}') == {'😀': '😀'}
+        metadata, archives = measured_sources(tmp_path)
+        original = metadata[0].read_bytes()
+        metadata[0].write_bytes(corrupt(original))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2395: Failed
+_________________ test_parity_json_channels["x":{"\udfff":0}] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_json_channels__x__0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe4ad6390>
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe4ad7ec0>
+fragment = b'"x":{"\\udfff":0}'
+
+    @pytest.mark.parametrize('fragment', [
+        br'"\ud800":1', br'"extra":["\udfff"]', br'"x":{"\udfff":0}',
+        b'"x":-1e-9999', b'"x":1e-9999', b'"x":1e9999',
+    ])
+    def test_parity_json_channels(tmp_path, monkeypatch, capsys, fragment):
+        import generate_campaign_weights as weights
+
+        def corrupt(raw):
+            return b'{' + fragment + b',' + raw[1:]
+
+        assert weights.document(br'{"\ud83d\ude00":"\ud83d\ude00"}') == {'😀': '😀'}
+        metadata, archives = measured_sources(tmp_path)
+        original = metadata[0].read_bytes()
+        metadata[0].write_bytes(corrupt(original))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2395: Failed
+___________________ test_parity_json_channels["x":-1e-9999] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_json_channels__x__1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe486a0c0>
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe486be30>
+fragment = b'"x":-1e-9999'
+
+    @pytest.mark.parametrize('fragment', [
+        br'"\ud800":1', br'"extra":["\udfff"]', br'"x":{"\udfff":0}',
+        b'"x":-1e-9999', b'"x":1e-9999', b'"x":1e9999',
+    ])
+    def test_parity_json_channels(tmp_path, monkeypatch, capsys, fragment):
+        import generate_campaign_weights as weights
+
+        def corrupt(raw):
+            return b'{' + fragment + b',' + raw[1:]
+
+        assert weights.document(br'{"\ud83d\ude00":"\ud83d\ude00"}') == {'😀': '😀'}
+        metadata, archives = measured_sources(tmp_path)
+        original = metadata[0].read_bytes()
+        metadata[0].write_bytes(corrupt(original))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2395: Failed
+____________________ test_parity_json_channels["x":1e-9999] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_json_channels__x__2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe486a720>
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe4868d40>
+fragment = b'"x":1e-9999'
+
+    @pytest.mark.parametrize('fragment', [
+        br'"\ud800":1', br'"extra":["\udfff"]', br'"x":{"\udfff":0}',
+        b'"x":-1e-9999', b'"x":1e-9999', b'"x":1e9999',
+    ])
+    def test_parity_json_channels(tmp_path, monkeypatch, capsys, fragment):
+        import generate_campaign_weights as weights
+
+        def corrupt(raw):
+            return b'{' + fragment + b',' + raw[1:]
+
+        assert weights.document(br'{"\ud83d\ude00":"\ud83d\ude00"}') == {'😀': '😀'}
+        metadata, archives = measured_sources(tmp_path)
+        original = metadata[0].read_bytes()
+        metadata[0].write_bytes(corrupt(original))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+reports/tests/test_qualifying_campaign_guard.py:2395: Failed
+_______________________ test_parity_guard_link_loop[xml] _______________________
+
+self = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_xm0/reports/tests/guards_junit.xml')
+strict = False
+
+    def resolve(self, strict=False):
+        """
+        Make the path absolute, resolving all symlinks on the way and also
+        normalizing it.
+        """
+
+        def check_eloop(e):
+            winerror = getattr(e, 'winerror', 0)
+            if e.errno == ELOOP or winerror == _WINERROR_CANT_RESOLVE_FILENAME:
+                raise RuntimeError("Symlink loop from %r" % e.filename)
+
+        try:
+            s = self._flavour.realpath(self, strict=strict)
+        except OSError as e:
+            check_eloop(e)
+            raise
+        p = self.with_segments(s)
+
+        # In non-strict mode, realpath() doesn't raise on symlink loops.
+        # Ensure we get an exception by calling stat()
+        if not strict:
+            try:
+>               p.stat()
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1250:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_xm0/reports/tests/guards_junit.xml')
+follow_symlinks = True
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 40] Too many levels of symbolic links: '/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_xm0/reports/tests/guards_junit.xml'
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:840: OSError
+
+During handling of the above exception, another exception occurred:
+
+guard_producer = (PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_xm0/reports/tests/guards_junit.xml'), PosixPath...rity_guard_link_loop_xm0/.ocor/guards_junit.proof.json'), <function guard_producer.<locals>.produce at 0x758fe3cbbb00>)
+channel = 'xml'
+
+    @pytest.mark.parametrize('channel', ['xml', 'proof'])
+    def test_parity_guard_link_loop(guard_producer, channel):
+        xml, proof, produce = guard_producer
+        produce('pass')
+        assert GUARD.check_junit(xml)['tests'] == 2
+        path = xml if channel == 'xml' else proof
+        path.unlink()
+        path.symlink_to(path.name)
+        with pytest.raises(GUARD.CampaignError):
+>           GUARD.check_junit(xml)
+
+reports/tests/test_qualifying_campaign_guard.py:2416:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/run_qualifying_campaign.py:888: in check_junit
+    return _junit_snapshot(path, required_modules=required_modules, guard=True)[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:711: in _junit_snapshot
+    raw = _guard_bytes(path.absolute()) if measured else path.read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:667: in _guard_bytes
+    if path.resolve() != path or not path.is_file():
+       ^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1252: in resolve
+    check_eloop(e)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+e = OSError(40, 'Too many levels of symbolic links')
+
+    def check_eloop(e):
+        winerror = getattr(e, 'winerror', 0)
+        if e.errno == ELOOP or winerror == _WINERROR_CANT_RESOLVE_FILENAME:
+>           raise RuntimeError("Symlink loop from %r" % e.filename)
+E           RuntimeError: Symlink loop from '/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_xm0/reports/tests/guards_junit.xml'
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1237: RuntimeError
+______________________ test_parity_guard_link_loop[proof] ______________________
+
+self = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_pr0/.ocor/guards_junit.proof.json')
+strict = False
+
+    def resolve(self, strict=False):
+        """
+        Make the path absolute, resolving all symlinks on the way and also
+        normalizing it.
+        """
+
+        def check_eloop(e):
+            winerror = getattr(e, 'winerror', 0)
+            if e.errno == ELOOP or winerror == _WINERROR_CANT_RESOLVE_FILENAME:
+                raise RuntimeError("Symlink loop from %r" % e.filename)
+
+        try:
+            s = self._flavour.realpath(self, strict=strict)
+        except OSError as e:
+            check_eloop(e)
+            raise
+        p = self.with_segments(s)
+
+        # In non-strict mode, realpath() doesn't raise on symlink loops.
+        # Ensure we get an exception by calling stat()
+        if not strict:
+            try:
+>               p.stat()
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1250:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_pr0/.ocor/guards_junit.proof.json')
+follow_symlinks = True
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 40] Too many levels of symbolic links: '/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_pr0/.ocor/guards_junit.proof.json'
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:840: OSError
+
+During handling of the above exception, another exception occurred:
+
+guard_producer = (PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_pr0/reports/tests/guards_junit.xml'), PosixPath...rity_guard_link_loop_pr0/.ocor/guards_junit.proof.json'), <function guard_producer.<locals>.produce at 0x758fe3cb1da0>)
+channel = 'proof'
+
+    @pytest.mark.parametrize('channel', ['xml', 'proof'])
+    def test_parity_guard_link_loop(guard_producer, channel):
+        xml, proof, produce = guard_producer
+        produce('pass')
+        assert GUARD.check_junit(xml)['tests'] == 2
+        path = xml if channel == 'xml' else proof
+        path.unlink()
+        path.symlink_to(path.name)
+        with pytest.raises(GUARD.CampaignError):
+>           GUARD.check_junit(xml)
+
+reports/tests/test_qualifying_campaign_guard.py:2416:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/run_qualifying_campaign.py:888: in check_junit
+    return _junit_snapshot(path, required_modules=required_modules, guard=True)[1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:728: in _junit_snapshot
+    extra = _guard_subtests(checkout / ".ocor/guards_junit.proof.json", raw, children) if measured else 0
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:677: in _guard_subtests
+    raw = _guard_bytes(proof)
+          ^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:667: in _guard_bytes
+    if path.resolve() != path or not path.is_file():
+       ^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1252: in resolve
+    check_eloop(e)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+e = OSError(40, 'Too many levels of symbolic links')
+
+    def check_eloop(e):
+        winerror = getattr(e, 'winerror', 0)
+        if e.errno == ELOOP or winerror == _WINERROR_CANT_RESOLVE_FILENAME:
+>           raise RuntimeError("Symlink loop from %r" % e.filename)
+E           RuntimeError: Symlink loop from '/tmp/pytest-of-luca/pytest-384/test_parity_guard_link_loop_pr0/.ocor/guards_junit.proof.json'
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1237: RuntimeError
+_______________________ test_parity_generator_cli[tests] _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_generator_cli_test0')
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe486a990>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe486f470>
+fault = 'tests'
+
+    @pytest.mark.parametrize('fault', ['tests', 'testsuite', 'class-bracket', 'unreadable'])
+    def test_parity_generator_cli(tmp_path, capsys, monkeypatch, fault):
+        import json
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        if fault == 'unreadable':
+            local.symlink_to(local.name)
+        else:
+            local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_new', '2')]), fault))
+        script = tmp_path / 'scripts/generate_campaign_weights.py'
+        script.parent.mkdir()
+        monkeypatch.setattr(weights, '__file__', str(script))
+        monkeypatch.setattr(sys, 'argv', [str(script), '--metadata', *map(str, metadata),
+                                         '--archives', *map(str, archives), '--local-junit', str(local), '--execute'])
+>       assert weights.main() == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x758fe4b21940>()
+E        +    where <function main at 0x758fe4b21940> = <module 'generate_campaign_weights' from '~/projects/ocor-detailed-design/.ocor/worktrees/rem-0073-measured-weights/scripts/generate_campaign_weights.py'>.main
+
+reports/tests/test_qualifying_campaign_guard.py:2435: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "written": true, "sha256": "a8a9f371caa6e67c07f965c4c2a2104077823e89aeca7cb2bd21cabc3739df63", "deposits": ["41456d32d57ca77aa772848247ab525ef70cae47e5662685e73fe9e94681c36e", "5897db08ecbd37b10ecfecdc9e3d42d5515c1aa1f724a365493eb90639c70683", "e44887a71d677e60c5d1b8ad610af5ac822f3199e4ae086bd42a34212d0341a4", "f2c41afdc9ed8534c4f3cbb3c020281273694cd84e6e6419c3b78a13e0376750"]}
+_____________________ test_parity_generator_cli[testsuite] _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_generator_cli_test1')
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe49ae390>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe49ac2f0>
+fault = 'testsuite'
+
+    @pytest.mark.parametrize('fault', ['tests', 'testsuite', 'class-bracket', 'unreadable'])
+    def test_parity_generator_cli(tmp_path, capsys, monkeypatch, fault):
+        import json
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        if fault == 'unreadable':
+            local.symlink_to(local.name)
+        else:
+            local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_new', '2')]), fault))
+        script = tmp_path / 'scripts/generate_campaign_weights.py'
+        script.parent.mkdir()
+        monkeypatch.setattr(weights, '__file__', str(script))
+        monkeypatch.setattr(sys, 'argv', [str(script), '--metadata', *map(str, metadata),
+                                         '--archives', *map(str, archives), '--local-junit', str(local), '--execute'])
+>       assert weights.main() == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x758fe4b21940>()
+E        +    where <function main at 0x758fe4b21940> = <module 'generate_campaign_weights' from '~/projects/ocor-detailed-design/.ocor/worktrees/rem-0073-measured-weights/scripts/generate_campaign_weights.py'>.main
+
+reports/tests/test_qualifying_campaign_guard.py:2435: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "written": true, "sha256": "58be396262d4bb35c1ca38e4a7722c7a41080217cf0f24333237e7b89ac59a02", "deposits": ["41456d32d57ca77aa772848247ab525ef70cae47e5662685e73fe9e94681c36e", "5897db08ecbd37b10ecfecdc9e3d42d5515c1aa1f724a365493eb90639c70683", "e44887a71d677e60c5d1b8ad610af5ac822f3199e4ae086bd42a34212d0341a4", "f2c41afdc9ed8534c4f3cbb3c020281273694cd84e6e6419c3b78a13e0376750"]}
+___________________ test_parity_generator_cli[class-bracket] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-384/test_parity_generator_cli_clas0')
+capsys = <_pytest.capture.CaptureFixture object at 0x758fe49b26c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x758fe49b0ef0>
+fault = 'class-bracket'
+
+    @pytest.mark.parametrize('fault', ['tests', 'testsuite', 'class-bracket', 'unreadable'])
+    def test_parity_generator_cli(tmp_path, capsys, monkeypatch, fault):
+        import json
+        import generate_campaign_weights as weights
+
+        metadata, archives = measured_sources(tmp_path)
+        local = tmp_path / 'local.xml'
+        if fault == 'unreadable':
+            local.symlink_to(local.name)
+        else:
+            local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_new', '2')]), fault))
+        script = tmp_path / 'scripts/generate_campaign_weights.py'
+        script.parent.mkdir()
+        monkeypatch.setattr(weights, '__file__', str(script))
+        monkeypatch.setattr(sys, 'argv', [str(script), '--metadata', *map(str, metadata),
+                                         '--archives', *map(str, archives), '--local-junit', str(local), '--execute'])
+>       assert weights.main() == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x758fe4b21940>()
+E        +    where <function main at 0x758fe4b21940> = <module 'generate_campaign_weights' from '~/projects/ocor-detailed-design/.ocor/worktrees/rem-0073-measured-weights/scripts/generate_campaign_weights.py'>.main
+
+reports/tests/test_qualifying_campaign_guard.py:2435: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "written": true, "sha256": "9054ee99f9bf3dc91310ec98e5365c652a81db707a666cb455a4bd25c738b1be", "deposits": ["41456d32d57ca77aa772848247ab525ef70cae47e5662685e73fe9e94681c36e", "5897db08ecbd37b10ecfecdc9e3d42d5515c1aa1f724a365493eb90639c70683", "e44887a71d677e60c5d1b8ad610af5ac822f3199e4ae086bd42a34212d0341a4", "f2c41afdc9ed8534c4f3cbb3c020281273694cd84e6e6419c3b78a13e0376750"]}
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[tests]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[errors]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[failures]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[skipped]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[time]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[testsuites]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[testsuite]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[class-bracket]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[class-separator]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[function-separator]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers[blank-function]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_aggregate[testsuites]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_binary64[1e-324]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_binary64[-1e-9999]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_binary64[0.001e-321]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels["\ud800":1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels["extra":["\udfff"]]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels["x":{"\udfff":0}]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels["x":-1e-9999]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels["x":1e-9999]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_guard_link_loop[xml]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_guard_link_loop[proof]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_generator_cli[tests]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_generator_cli[testsuite]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_parity_generator_cli[class-bracket]
+25 failed, 30 passed, 363 deselected in 1.67s

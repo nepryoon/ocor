@@ -1,0 +1,34 @@
+{
+  "command": [
+    "ocor-runtime/.venv/bin/python",
+    "scripts/evidence_tools/register_control_plane.py",
+    "--execute",
+    "--profile",
+    "once"
+  ],
+  "entry_count_after": 1,
+  "entry_count_before": 1,
+  "entry_text_after": "Found 1 entry\nEntry ID                : d39963c3-ca6a-45d0-943e-2e783631e097\nSPIFFE ID               : SPIFFE-AGENT-6\nParent ID               : SPIFFE-AGENT-13\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:SPIFFE-AGENT-13\n\n",
+  "entry_text_before": "Found 1 entry\nEntry ID                : d39963c3-ca6a-45d0-943e-2e783631e097\nSPIFFE ID               : SPIFFE-AGENT-6\nParent ID               : SPIFFE-AGENT-13\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:SPIFFE-AGENT-13\n\n",
+  "entry_text_equal": true,
+  "exit_code": 1,
+  "profile": "once",
+  "server_agents": [
+    {
+      "agent_version": "1.15.3",
+      "attestation_type": "join_token",
+      "banned": false,
+      "can_reattest": false,
+      "id": {
+        "path": "/spire/agent/join_token/cb85ac9f-3e25-443d-b752-fdb691d63094",
+        "trust_domain": "other.test"
+      },
+      "selectors": [],
+      "x509svid_expires_at": "1797660928",
+      "x509svid_serial_number": "246447612067388141161285663220893998919"
+    }
+  ],
+  "state": "wrong_domain",
+  "stderr": "{\"status\": \"ERROR\", \"stage\": \"agent-list\", \"error\": \"ValueError\"}\n",
+  "stdout": ""
+}
