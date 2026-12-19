@@ -21,9 +21,11 @@ import importlib.util
 import json
 import math
 import re
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
@@ -796,6 +798,166 @@ def _trace_head(
     return trace
 
 
+def _planning_row(text: str) -> dict[str, Any]:
+    """The authorized planning-only diff row of the validation report."""
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] == "authorized planning-only diff":
+            detail: Any = cells[2] if len(cells) > 2 else ""
+            try:
+                detail = json.loads(detail)
+            except ValueError:
+                pass
+            return {"status": cells[1].strip("`"), "detail": detail}
+    raise ValueError("the report has no authorized planning-only diff row")
+
+
+def _worktree_paths(repository: Path) -> list[str]:
+    completed = subprocess.run(
+        ["git", "worktree", "list", "--porcelain"],
+        cwd=repository,
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if completed.returncode:
+        raise ValueError("git worktree list failed")
+    return [
+        line.removeprefix("worktree ")
+        for line in completed.stdout.decode().splitlines()
+        if line.startswith("worktree ")
+    ]
+
+
+def generate_allowlist_precheck(
+    base: str,
+    head: str,
+    paths: list[str],
+    *,
+    repository: str | Path | None = None,
+    validator: str = "scripts/validate_ocor_development_plan.py",
+    timeout: int = 900,
+) -> dict[str, Any]:
+    """Generate the allowlist precheck trace at the code commit.
+
+    ``EVIDENCE-PATHS-ALLOWLIST-PRECHECK``: a temporary detached worktree at
+    ``head`` receives a placeholder for every planned evidence path (or keeps
+    the draft when the path already exists there), the plan validator runs in
+    it with the authorized extension, and only its planning-only diff row is
+    read: any other error caused by the placeholders is left out of the result.
+    The worktree is removed on every exit path. A dirty candidate worktree is
+    refused, so a placeholder never mixes with uncommitted work.
+    """
+    root = Path(repository) if repository is not None else Path.cwd()
+    if not isinstance(root, Path):
+        raise ValueError("repository is not a path")
+    base = _text(base, "base")
+    head = _text(head, "head")
+    if not COMMIT.fullmatch(base) or not COMMIT.fullmatch(head):
+        raise ValueError("base and head are not full commits")
+    if not isinstance(paths, list) or not paths:
+        raise ValueError("paths is not a non-empty list")
+    planned: list[str] = []
+    for item in paths:
+        path = _path(item, "path")
+        if path.split("/", 1)[0] == ".git":
+            raise ValueError(f"path is inside the Git directory: {path}")
+        if path not in planned:
+            planned.append(path)
+    if not isinstance(validator, str) or not validator:
+        raise ValueError("validator is not a non-empty string")
+    validator = _path(validator, "validator")
+    if type(timeout) is not int or timeout < 1:
+        raise ValueError("timeout is not a positive integer")
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=root,
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if status.returncode:
+        raise ValueError("git status failed")
+    if status.stdout.strip():
+        raise ValueError("the candidate worktree is not clean")
+    directory = tempfile.mkdtemp(prefix="rem0075-allowlist-")
+    try:
+        added = subprocess.run(
+            ["git", "worktree", "add", "--detach", directory, head],
+            cwd=root,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+        if added.returncode:
+            raise ValueError(f"git worktree add failed for {head}")
+        for path in planned:
+            target = Path(directory) / path
+            if target.exists():
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                "{}\n" if target.suffix == ".json" else "placeholder\n", encoding="utf-8"
+            )
+        completed = subprocess.run(
+            [sys.executable, validator, "--authorized-extension", "--base-ref", base],
+            cwd=directory,
+            capture_output=True,
+            check=False,
+            timeout=timeout,
+        )
+        report = Path(directory) / "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md"
+        if not report.is_file():
+            raise ValueError("the validator wrote no planning report")
+        row = _planning_row(report.read_text(encoding="utf-8"))
+        detail = row["detail"]
+        unauthorized = detail if isinstance(detail, list) else ([detail] if detail else [])
+        plan = row["status"]
+        return {
+            "authority": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
+            "base": base,
+            "head": head,
+            "paths": planned,
+            "plan": plan,
+            "proven_paths": planned if plan == "PASS" else [],
+            "status": plan,
+            "unauthorized": unauthorized,
+            "validator_exit": completed.returncode,
+            "stdout_sha256": hashlib.sha256(completed.stdout).hexdigest(),
+            "note": (
+                "Generated mechanically: a temporary worktree at the head kept the "
+                "existing draft or wrote a placeholder for every planned evidence "
+                "path, and the plan validator ran there with the authorized "
+                "extension. Only its planning-only diff row is reported."
+            ),
+        }
+    finally:
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", directory],
+            cwd=root,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+        if str(Path(directory).resolve()) in {
+            str(Path(item).resolve()) for item in _worktree_paths(root)
+        }:
+            shutil.rmtree(directory, ignore_errors=True)
+            subprocess.run(
+                ["git", "worktree", "prune"],
+                cwd=root,
+                capture_output=True,
+                check=False,
+                timeout=60,
+            )
+        if str(Path(directory).resolve()) in {
+            str(Path(item).resolve()) for item in _worktree_paths(root)
+        }:
+            raise ValueError(f"the temporary worktree was not removed: {directory}")
+
+
 def _positive_control(deposit: Any, hostname: str) -> None:
     """Every scan class is detected on a synthetic sample before a file is called clean.
 
@@ -1110,11 +1272,18 @@ def main() -> int:
 
 def _main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("table", "cells", "roles", "digests"), default="table")
+    parser.add_argument(
+        "--mode", choices=("table", "cells", "roles", "digests", "allowlist"), default="table"
+    )
     parser.add_argument("--inventory")
     parser.add_argument("--junit")
     parser.add_argument("--originals")
     parser.add_argument("--record")
+    parser.add_argument("--base")
+    parser.add_argument("--head")
+    parser.add_argument("--paths", nargs="+")
+    parser.add_argument("--validator")
+    parser.add_argument("--timeout", type=int, default=900)
     args = parser.parse_args()
     if args.mode == "table":
         if not args.inventory:
@@ -1122,6 +1291,13 @@ def _main() -> int:
         report: Any = build_table(
             args.inventory, _outcomes(args.junit) if args.junit else None
         )
+    elif args.mode == "allowlist":
+        if not (args.base and args.head and args.paths):
+            parser.error("--base, --head and --paths are required for the allowlist mode")
+        options: dict[str, Any] = {"timeout": args.timeout}
+        if args.validator:
+            options["validator"] = args.validator
+        report = generate_allowlist_precheck(args.base, args.head, args.paths, **options)
     else:
         if not args.record:
             parser.error("--record is required for this mode")

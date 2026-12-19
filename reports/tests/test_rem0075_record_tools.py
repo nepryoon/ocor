@@ -755,3 +755,182 @@ def test_scan_digests_fingerprints_the_tool_at_the_execution_commit(
     report = module.scan_digests(str(workspace["record_path"]), hostname=HOST)
     assert report["status"] == "PASS"
     assert seen == ["a" * 40]
+
+
+def _git(repository: Path, *arguments: str) -> str:
+    completed = subprocess.run(
+        ["git", *arguments], cwd=repository, check=True, capture_output=True, text=True
+    )
+    return completed.stdout.strip()
+
+
+def _precheck_repository(
+    tmp_path: Path,
+    *,
+    expected: list[str] | None = None,
+    status: str = "PASS",
+    detail: str = "[]",
+    report: bool = True,
+) -> tuple[Path, str, str]:
+    """A temporary repository whose validator records what it saw.
+
+    The placeholders are not known to the validator in advance: it fails when
+    an expected path is absent, when ``tracked.txt`` was overwritten, or when
+    the report row says so.
+    """
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    _git(repository, "init", "-q")
+    _git(repository, "config", "user.email", "noreply@example.org")
+    _git(repository, "config", "user.name", "test")
+    (repository / "tracked.txt").write_text("tracked\n", encoding="utf-8")
+    validator = repository / "tools/validate.py"
+    validator.parent.mkdir()
+    validator.write_text(
+        "\n".join(
+            [
+                "import json, pathlib, sys",
+                f"expected = {list(expected or [])!r}",
+                "seen = sorted(p.as_posix() for p in pathlib.Path('.').rglob('*') if p.is_file() and '.git' not in p.parts)",
+                "missing = [p for p in expected if p not in seen]",
+                "kept = pathlib.Path('tracked.txt').read_text() == 'tracked\\n'",
+                f"status = {status!r} if not missing and kept else 'FAIL'",
+                f"detail = {detail!r} if not missing and kept else json.dumps(missing or ['tracked.txt changed'])",
+                f"if {report!r}:",
+                "    target = pathlib.Path('reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md')",
+                "    target.parent.mkdir(parents=True, exist_ok=True)",
+                "    target.write_text('| Check | Status | Detail |\\n|---|---|---|\\n| authorized planning-only diff | `%s` | %s |\\n' % (status, detail))",
+                "print(json.dumps({'verdict': status, 'missing': missing}, sort_keys=True))",
+                "sys.exit(0 if status == 'PASS' else 1)",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    _git(repository, "add", "-A")
+    _git(repository, "commit", "-qm", "base with the validator")
+    return repository, _git(repository, "rev-parse", "HEAD"), "tools/validate.py"
+
+
+def _worktree_listing(repository: Path) -> str:
+    return _git(repository, "worktree", "list", "--porcelain")
+
+
+def test_allowlist_precheck_is_generated_in_a_temporary_worktree(tmp_path: Path) -> None:
+    module = _tool()
+    planned = ["reports/evidence/G0/new.json", "reports/assurance/unit/record.json"]
+    repository, head, validator = _precheck_repository(
+        tmp_path, expected=planned + ["tracked.txt"]
+    )
+    trace = module.generate_allowlist_precheck(
+        head, head, planned, repository=repository, validator=validator
+    )
+    assert trace["head"] == head
+    assert trace["base"] == head
+    assert trace["plan"] == "PASS"
+    assert trace["status"] == "PASS"
+    assert trace["proven_paths"] == planned
+    assert trace["unauthorized"] == []
+    assert trace["validator_exit"] == 0
+    assert len(trace["stdout_sha256"]) == 64
+    assert "rem0075-allowlist-" not in _worktree_listing(repository)
+
+
+def test_allowlist_precheck_keeps_an_existing_draft(tmp_path: Path) -> None:
+    module = _tool()
+    repository, head, validator = _precheck_repository(tmp_path, expected=["tracked.txt"])
+    trace = module.generate_allowlist_precheck(
+        head, head, ["tracked.txt"], repository=repository, validator=validator
+    )
+    assert trace["plan"] == "PASS"
+    assert trace["paths"] == ["tracked.txt"]
+
+
+def test_allowlist_precheck_reports_an_unauthorized_path(tmp_path: Path) -> None:
+    module = _tool()
+    repository, head, validator = _precheck_repository(
+        tmp_path, status="FAIL", detail='["reports/other.md"]'
+    )
+    trace = module.generate_allowlist_precheck(
+        head, head, ["reports/evidence/G0/new.json"], repository=repository, validator=validator
+    )
+    assert trace["plan"] == "FAIL"
+    assert trace["status"] == "FAIL"
+    assert trace["proven_paths"] == []
+    assert trace["unauthorized"] == ["reports/other.md"]
+    assert "rem0075-allowlist-" not in _worktree_listing(repository)
+
+
+def test_allowlist_precheck_refuses_a_dirty_worktree(tmp_path: Path) -> None:
+    module = _tool()
+    repository, head, validator = _precheck_repository(tmp_path)
+    (repository / "untracked.txt").write_text("dirty\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="not clean"):
+        module.generate_allowlist_precheck(
+            head, head, ["reports/x.json"], repository=repository, validator=validator
+        )
+    assert "rem0075-allowlist-" not in _worktree_listing(repository)
+
+
+def test_allowlist_precheck_removes_the_worktree_without_a_report(tmp_path: Path) -> None:
+    module = _tool()
+    repository, head, validator = _precheck_repository(tmp_path, report=False)
+    with pytest.raises(ValueError, match="no planning report"):
+        module.generate_allowlist_precheck(
+            head, head, ["reports/x.json"], repository=repository, validator=validator
+        )
+    assert "rem0075-allowlist-" not in _worktree_listing(repository)
+
+
+@pytest.mark.parametrize("path", ["/absolute.json", "../escape.json", ".git/config", ""])
+def test_allowlist_precheck_rejects_a_non_relative_path(tmp_path: Path, path: str) -> None:
+    module = _tool()
+    repository, head, validator = _precheck_repository(tmp_path)
+    with pytest.raises(ValueError):
+        module.generate_allowlist_precheck(
+            head, head, [path], repository=repository, validator=validator
+        )
+
+
+@pytest.mark.parametrize("value", ["", "abc", "Z" * 40, "a" * 39])
+def test_allowlist_precheck_rejects_a_non_commit(tmp_path: Path, value: str) -> None:
+    module = _tool()
+    repository, head, validator = _precheck_repository(tmp_path)
+    with pytest.raises(ValueError):
+        module.generate_allowlist_precheck(
+            value, head, ["reports/x.json"], repository=repository, validator=validator
+        )
+    with pytest.raises(ValueError):
+        module.generate_allowlist_precheck(
+            head, value, ["reports/x.json"], repository=repository, validator=validator
+        )
+
+
+def test_main_generates_the_allowlist_trace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _tool()
+    repository, head, validator = _precheck_repository(
+        tmp_path, expected=["reports/x.json"]
+    )
+    monkeypatch.chdir(repository)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "rem0075_record_tools.py",
+            "--mode",
+            "allowlist",
+            "--base",
+            head,
+            "--head",
+            head,
+            "--paths",
+            "reports/x.json",
+            "--validator",
+            validator,
+        ],
+    )
+    assert module._main() == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["plan"] == "PASS"
+    assert report["proven_paths"] == ["reports/x.json"]
