@@ -449,6 +449,31 @@ def requirement_owner(row: dict[str, Any]) -> str:
     return "WS-01"
 
 
+CSV_BOUND_REQUIREMENTS = frozenset({
+    "FR-046", "FR-047", "FR-048", "FR-138", "FR-140", "FR-142", "FR-148", "FR-150",
+    "FR-156", "NFR-014", "NFR-039", "NFR-045", "NFR-056", "NFR-064", "NFR-070", "NFR-072",
+})
+CSV_BOUND_EXPLICIT_RULES = frozenset({"FR-047", "FR-150", "NFR-014"})
+
+
+def csv_implementation_tasks() -> dict[str, str]:
+    """OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY A1: the CSV task is authoritative for the sixteen."""
+    owners: dict[str, str] = {}
+    bound = CSV_BOUND_REQUIREMENTS - CSV_BOUND_EXPLICIT_RULES
+    with (PLAN_DIR / "OCOR_TRACEABILITY_PLAN.csv").open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            requirement = row["requirement_id"]
+            if requirement not in bound:
+                continue
+            if requirement in owners:
+                raise ValueError(f"traceability plan lists {requirement} more than once")
+            owners[requirement] = row["implementation_task"]
+    missing = sorted(bound - owners.keys())
+    if missing:
+        raise ValueError(f"traceability plan lacks an implementation task for {missing}")
+    return owners
+
+
 def build_tasks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     tasks: list[dict[str, Any]] = []
     for number, title, ws, gate, deps, area, oracle, negative, days in TASK_SPECS:
@@ -600,6 +625,7 @@ def build_tasks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         "WS-05": 39, "WS-06": 41, "WS-07": 44, "WS-08": 45, "WS-09": 47,
         "WS-10": 59, "WS-11": 48, "WS-12": 49, "WS-13": 67,
     }
+    csv_owners = csv_implementation_tasks()
     for row in rows:
         ws = requirement_owner(row)
         text = " ".join(str(row.get(k, "")) for k in ("title", "normative_statement", "acceptance_criterion", "add_anchor", "lld_anchor")).lower()
@@ -635,8 +661,18 @@ def build_tasks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             ]
             number = next((candidate for candidate, keywords in memory_rules if any(k in text for k in keywords)), 50)
         target = by_num[number]
-        if row["requirement_id"] not in target["requirement_ids"]:
-            target["requirement_ids"].append(row["requirement_id"])
+        requirement = row["requirement_id"]
+        if requirement in csv_owners:
+            declared = csv_owners[requirement]
+            try:
+                number = int(declared.rsplit("-", 1)[1])
+            except (IndexError, ValueError):
+                raise ValueError(f"implementation task {declared!r} for {requirement} is malformed") from None
+            target = by_num.get(number)
+            if target is None:
+                raise ValueError(f"implementation task {declared!r} for {requirement} does not exist")
+        if requirement not in target["requirement_ids"]:
+            target["requirement_ids"].append(requirement)
 
     # FR-047 ("SDK e tool MCP generati") keyword-matches WS-09's "tool"
     # branch above -- landing on task 47, the C8 agent tool-invocation

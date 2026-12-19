@@ -126,6 +126,49 @@ def test_generation_rejects_bad_sources(tmp_path: Path, monkeypatch: pytest.Monk
         apply(by_num, register)
 
 
+CSV_BOUND = {
+    "FR-046", "FR-047", "FR-048", "FR-138", "FR-140", "FR-142", "FR-148", "FR-150",
+    "FR-156", "NFR-014", "NFR-039", "NFR-045", "NFR-056", "NFR-064", "NFR-070", "NFR-072",
+}
+EXPLICIT_RULES = {"FR-047", "FR-150", "NFR-014"}
+
+
+def test_csv_assignments_bind_the_sixteen_generated_tasks() -> None:
+    """OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY A1: the CSV task is authoritative for the sixteen."""
+    generator = runpy.run_path(str(ROOT / "scripts/build_ocor_development_plan.py"))
+    matrix = json.loads((ROOT / "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.json").read_bytes())
+    tasks = generator["build_tasks"](matrix["rows"])
+    with (PLAN / "OCOR_TRACEABILITY_PLAN.csv").open(encoding="utf-8", newline="") as stream:
+        owners = {row["requirement_id"]: row["implementation_task"] for row in csv.DictReader(stream)}
+    assert len(CSV_BOUND) == 16
+    for rid in sorted(CSV_BOUND - EXPLICIT_RULES):
+        holders = [task["id"] for task in tasks if task["delivery_gate"] not in {"G6", "G7"} and rid in task["requirement_ids"]]
+        assert holders == [owners[rid]], rid
+
+
+@pytest.mark.parametrize("fault", ["absent", "duplicate", "unknown"])
+def test_generation_rejects_bad_csv_assignments(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    generator = runpy.run_path(str(ROOT / "scripts/build_ocor_development_plan.py"))
+    build = generator["build_tasks"]
+    matrix = json.loads((ROOT / "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.json").read_bytes())
+    with (PLAN / "OCOR_TRACEABILITY_PLAN.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    row = next(item for item in rows if item["requirement_id"] == "FR-046")
+    if fault == "duplicate":
+        rows.append(dict(row))
+    elif fault == "absent":
+        rows.remove(row)
+    else:
+        row["implementation_task"] = "OCOR-DEV-9999"
+    with (tmp_path / "OCOR_TRACEABILITY_PLAN.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    monkeypatch.setitem(build.__globals__, "PLAN_DIR", tmp_path)
+    with pytest.raises(ValueError, match="traceability plan|implementation task"):
+        build(matrix["rows"])
+
+
 def test_plan_matches_generator_bytes_and_backlog(tmp_path: Path) -> None:
     generator = runpy.run_path(str(ROOT / "scripts/build_ocor_development_plan.py"))
     backlog = json.loads((PLAN / "OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())
