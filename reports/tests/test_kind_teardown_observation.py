@@ -7,7 +7,7 @@ destroy event inside the declared bounded window. Crash, OOM, restart, PID chang
 live node without intent, expired window and missing event stay fatal.
 
 Invariance guard (NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9,
-REM-0038-GUARD-BASELINE-CONSOLIDATION option 1, OCOR-DEV-REM-0045): every workflow and the
+REM-0038-GUARD-BASELINE-CONSOLIDATION option 1, OCOR-DEV-REM-0045): the eight historical workflows and the
 campaign supervisor must be byte-identical to the single baseline 82b71d0. The normalisation
 chain against 9b4d3be and 7cd5f7a is frozen history: it runs only on the content of 82b71d0.
 REM-0066-GUARD-ADMISSION (2026-11-15) option 1 normalises the three route workflows back to
@@ -1175,11 +1175,42 @@ def normalize_rem0068_workflow(path, text):
     return replaced
 
 
+ALIGNMENT_GUARD = '.github/workflows/ocor-alignment-guard.yml'
+ALIGNMENT_BLOB = 'bd16fe7c8c9286b96de0e6efdf4062c33a212f20'
+ALIGNMENT_SHA256 = 'fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5'
+
+
+def _alignment_guard_sha256(root, replacement):
+    """REM-0074 A1: the additional workflow has no historical normalisation."""
+    path = root / ALIGNMENT_GUARD
+    if any(p.is_symlink() for p in (root / '.github', path.parent, path)) or not path.is_file():
+        raise AssertionError('Expected regular alignment guard without links')
+    info = path.stat()
+    # Git records executability, not the checkout's group write bit.
+    if info.st_nlink != 1 or info.st_mode & 0o111:
+        raise AssertionError('Alignment guard linked or executable')
+    entry = subprocess.check_output(
+        ['git', '-C', str(root), 'ls-files', '--stage', '-z', '--', ALIGNMENT_GUARD],
+        timeout=10,
+    )
+    if entry != f'100644 {ALIGNMENT_BLOB} 0\t{ALIGNMENT_GUARD}\0'.encode():
+        raise AssertionError('Alignment guard index drift')
+    data = path.read_bytes()
+    if replacement is not None and replacement != data:
+        raise AssertionError('Alignment guard substitution drift')
+    header = f'blob {len(data)}\0'.encode()
+    blob = hashlib.sha1(header + data, usedforsecurity=False).hexdigest()
+    digest = hashlib.sha256(data).hexdigest()
+    if blob != ALIGNMENT_BLOB or digest != ALIGNMENT_SHA256:
+        raise AssertionError('Alignment guard content drift')
+    return digest
+
+
 def current_baseline_proof(overrides=None):
     """NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9, REM-0038-GUARD-BASELINE-CONSOLIDATION option 1.
 
-    Every workflow and the campaign supervisor must be byte-identical to 82b71d0, and the set of
-    workflow files must equal that of 82b71d0 (a workflow added, removed or renamed fails). The
+    Historical workflows and the supervisor must be byte-identical to 82b71d0 after normalisation.
+    Only the exact alignment guard is added (REM-0074, A1, 2026-12-13). The
     observer keeps the window, cadence, sampler and kind binary of 82b71d0 and ten-second probe
     timeouts. The working-tree normalisations are the exact deltas already authorised:
     normalize_rem0066_workflow for the OCOR-DEV-REM-0066 route (REM-0066-GUARD-ADMISSION,
@@ -1204,11 +1235,14 @@ def current_baseline_proof(overrides=None):
         return file.read_bytes() if file.is_file() else None
 
     expected = baseline_workflows()
-    present = {str(p.relative_to(root)) for p in (root / WORKFLOW_DIR).rglob('*') if p.is_file()}
+    present = {str(p.relative_to(root)) for p in (root / WORKFLOW_DIR).rglob('*') if p.is_file() or p.is_symlink()}
     present |= {p for p in overrides if p.startswith(WORKFLOW_DIR + '/')}
     present -= {p for p, text in overrides.items() if text is None}
-    if sorted(present) != expected:
-        raise AssertionError('Workflow set drift from 82b71d0: ' + repr(sorted(set(expected) ^ present)))
+    required = set(expected) | {ALIGNMENT_GUARD}
+    if present != required:
+        raise AssertionError('Workflow set drift: ' + repr(sorted(required ^ present)))
+    substitute = overrides.get(ALIGNMENT_GUARD)
+    alignment_digest = _alignment_guard_sha256(root, None if substitute is None else substitute.encode())
     digests = {}
     for path in expected + [CAMPAIGN_PATH]:
         data = current(path)
@@ -1237,6 +1271,7 @@ def current_baseline_proof(overrides=None):
     if timeouts != {'10'}:
         raise AssertionError('Probe timeout drift: ' + repr(sorted(timeouts)))
     return {'baseline': GUARD_BASELINE, 'byte_identical_sha256': digests,
+            'alignment_guard_sha256': alignment_digest,
             'observer_constants': sorted(observer_constants(observer)), 'probe_timeouts': sorted(timeouts)}
 
 
@@ -1247,6 +1282,127 @@ def current_guard_failures(overrides=None):
     except AssertionError:
         return {CURRENT_PROOF}
     return set()
+
+
+class AlignmentWorkflowAdmission(unittest.TestCase):
+    """REM-0074 A1. Use the PO's identity independently of the guard constants."""
+
+    PATH = '.github/workflows/ocor-alignment-guard.yml'
+    DIGEST = 'fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5'
+
+    def setUp(self):
+        self.root = Path(__file__).resolve().parents[2]
+        self.data = (self.root / self.PATH).read_bytes()
+        self.assertEqual(hashlib.sha256(self.data).hexdigest(), self.DIGEST)
+        self.text = self.data.decode()
+        self.edited = self.text.replace('# The validator', '# the validator', 1)
+        self.assertEqual(sum(a != b for a, b in zip(self.text, self.edited, strict=True)), 1)
+
+    def test_exact_guard_is_reported_separately_and_preserves_all_nine_digests(self):
+        historical = {p: hashlib.sha256(baseline_bytes(p)).hexdigest()
+                      for p in baseline_workflows() + [CAMPAIGN_PATH]}
+        self.assertEqual(len(historical), 9)
+        for changes in ({}, {self.PATH: self.text}):
+            proof = current_baseline_proof(changes)
+            self.assertEqual(proof['alignment_guard_sha256'], self.DIGEST)
+            self.assertEqual(proof['byte_identical_sha256'], historical)
+
+    def test_only_the_authorised_addition_is_accepted(self):
+        extra = WORKFLOW_DIR + '/renamed.yml'
+        old = WORKFLOW_DIR + '/ocor-rccad.yml'
+        old_text = (self.root / old).read_bytes().decode()
+        for change, overrides in [
+            ('absent', {self.PATH: None}),
+            ('renamed', {self.PATH: None, extra: self.text}),
+            ('extra', {extra: self.text}),
+            ('comment byte', {self.PATH: self.edited}),
+            ('old missing', {old: None}),
+            ('old modified', {old: old_text + '# drift\n'}),
+        ]:
+            with self.subTest(change=change):
+                self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
+
+    def test_content_drift_is_decisive_with_a_valid_index(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / self.PATH
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.data)
+            git = ['git', '-C', directory]
+            subprocess.run([*git, 'init', '-q'], check=True)
+            subprocess.run([*git, 'add', '--', self.PATH], check=True)
+            for replacement in (None, self.data):
+                self.assertEqual(_alignment_guard_sha256(root, replacement), self.DIGEST)
+
+            edited = self.edited.encode()
+            path.write_bytes(edited)
+            for replacement in (None, edited):
+                with self.subTest(replaced=replacement is not None):
+                    with self.assertRaisesRegex(AssertionError, '^Alignment guard content drift$'):
+                        _alignment_guard_sha256(root, replacement)
+
+            # Each digest must be decisive even when the other matches.
+            with patch.dict(globals(), ALIGNMENT_SHA256=hashlib.sha256(edited).hexdigest()):
+                with self.assertRaisesRegex(AssertionError, '^Alignment guard content drift$'):
+                    _alignment_guard_sha256(root, None)
+            path.write_bytes(self.data)
+            with patch.dict(globals(), ALIGNMENT_SHA256=hashlib.sha256(edited).hexdigest()):
+                with self.assertRaisesRegex(AssertionError, '^Alignment guard content drift$'):
+                    _alignment_guard_sha256(root, None)
+
+    def test_additional_dangling_workflow_counts_as_set_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Read the real index and historical objects against an isolated file tree.
+            git_dir = subprocess.check_output(
+                ['git', '-C', str(self.root), 'rev-parse', '--absolute-git-dir'], text=True, timeout=10,
+            ).strip()
+            for name in (*baseline_workflows(), self.PATH, CAMPAIGN_PATH, OBSERVER_PATH):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((self.root / name).read_bytes())
+            with patch.dict(globals(), __file__=str(root / 'reports/tests/probe.py')), patch.dict(
+                os.environ, GIT_DIR=git_dir, GIT_WORK_TREE=directory,
+            ):
+                self.assertEqual(current_baseline_proof()['alignment_guard_sha256'], self.DIGEST)
+                (root / WORKFLOW_DIR / 'extra.yml').symlink_to('absent')
+                with self.assertRaisesRegex(AssertionError, r"^Workflow set drift: \['\.github/workflows/extra\.yml'\]$"):
+                    current_baseline_proof()
+
+    def test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / self.PATH
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.data)
+            path.chmod(0o644)
+            git = ['git', '-C', directory]
+            subprocess.run([*git, 'init', '-q'], check=True)
+            subprocess.run([*git, 'add', '--', self.PATH], check=True)
+
+            def reject(label):
+                with self.subTest(change=label), self.assertRaises(AssertionError):
+                    _alignment_guard_sha256(root, self.data)
+
+            self.assertEqual(_alignment_guard_sha256(root, self.data), self.DIGEST)
+            path.chmod(0o755)
+            reject('executable')
+            path.chmod(0o644)
+            target = path.rename(root / 'target')
+            reject('absent')
+            path.symlink_to(target)
+            reject('symlink')
+            path.unlink()
+            path.hardlink_to(target)
+            reject('hardlink')
+            path.unlink()
+            path.write_text(self.edited, encoding='utf-8')
+            reject('comment byte on disk')
+            subprocess.run([*git, 'add', '--', self.PATH], check=True)
+            path.write_bytes(self.data)
+            reject('indexed blob')
+            subprocess.run([*git, 'add', '--chmod=+x', '--', self.PATH], check=True)
+            reject('indexed mode')
 
 
 class GuardBaselineConsolidation(unittest.TestCase):

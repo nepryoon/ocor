@@ -1,0 +1,188 @@
+import ast, hashlib, json, re, subprocess, sys
+from pathlib import Path
+from collections import Counter
+
+def git(*args):
+    return subprocess.check_output(["git", *args]).decode().strip()
+
+def read(p):
+    return json.loads(Path(p).read_bytes())
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+if not __debug__:
+    raise RuntimeError("Run without -O")
+p = Path("reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json")
+r = read(p)
+table = read(r["self_check"]["table"])
+counts = Counter()
+tests = set()
+inventory = table["inventory"]["inventory"]
+sites = set()
+for row in table["rows"]:
+    source, fn, path = row["file"], row["function"], row["paths"]
+    assert fn in inventory[source]["functions"] and path and row["tests"] and row["oracle"]
+    assert (source, fn, path) not in sites
+    sites.add((source, fn, path))
+    tests.update(row["tests"])
+    assert set(row["cells"]) == {"utf8", "types", "finite", "resources", "normative"}
+    for k, cell in row["cells"].items():
+        mode, explanation = cell.split(" ", 1)
+        assert mode in ("PASS", "FIXED", "N/A") and len(explanation.split()) >= 5 and explanation.endswith(".")
+        if row["rereads"] and k in ("utf8", "types", "finite"):
+            assert mode != "N/A"
+        if mode == "FIXED":
+            assert "Collisioni" in explanation or "non valido" in explanation or (row["function"] in {'_fence', 'runtime_requirements', 'load_baseline', 'main', 'check_register_status', 'claims_of', 'check_document_links'} and any("::test_review_" in test for test in row["tests"]))
+        counts[mode] += 1
+for source, info in inventory.items():
+    fns = [n.name for n in ast.walk(ast.parse(Path(source).read_bytes())) if isinstance(n, ast.FunctionDef)]
+    assert sorted(fns) == sorted(x.split(".")[-1] for x in info["functions"])
+    for fn, line, call in info["sites"]:
+        if fn.startswith("BlockingPolicyCLI.") or source == "scripts/validate_alignment_invariants.py" or (source.endswith("test_kind_teardown_observation.py") and 1183 <= line <= 1403):
+            assert (source, fn, f"{call} @ {line}") in sites
+collected = subprocess.check_output([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *sorted(tests)], timeout=120).decode().splitlines()
+assert sorted(x.strip() for x in collected if "::" in x) == sorted(tests)
+ref = r["requalification"]
+g2 = read(ref["record"])
+roles = r["roles"]
+review = r["cycle_0"]["preventive_review"]
+admission = r["evidence_paths_precheck"]
+package = r["package"]
+for name, entry in package["files"].items():
+    original = subprocess.check_output(["git","show",package["source_commit"] + ":" + name])
+    assert entry["source_sha256"] == hashlib.sha256(original).hexdigest()
+    assert entry["current_sha256"] == r["inputs"][name] == sha(name)
+    assert entry["result"] == ("IDENTICAL" if original == Path(name).read_bytes() else "B1")
+for gate in (r["gate_before_review"],r["pre_campaign_gate"]):
+    assert gate["counts"] == Counter(step["status"] for step in gate["steps"])
+    assert all((step["status"]=="NOT_EXECUTED" and step["reason"]) or (step["status"]=="PASS" and step["exit_code"]==0 and len(step["log_sha256"])==64) for step in gate["steps"])
+prior = json.loads(git("show", r["cycle_1"]["candidate"] + ":" + str(p)))
+assert r["cycle_1"]["preventive_review"] == prior["preventive_review"]
+assert r["cycle_1"]["verdict"] == "NO_GO" and not r["cycle_1"]["credit_transferred"]
+assert r["cycle_1"]["record_sha256"] == hashlib.sha256(subprocess.check_output(
+    ["git", "show", r["cycle_1"]["candidate"] + ":" + str(p)])).hexdigest()
+read_previous = json.loads(git("show", r["cycle_2"]["candidate"] + ":" + str(p)))
+checks = [
+    sha(ref["record"]) == ref["sha256"],
+    g2["roles"]["implementers"][:len(roles["implementers"])] == roles["implementers"] and g2["roles"]["implementers"][-1]["provider"] == "Subquadratic" and g2["roles"]["preventive_reviewer"] == "PENDING_LOOP_ASSIGNMENT",
+    roles["preventive_reviewer"] == r["preventive_review"]["reviewer"],
+    roles["preventive_reviewer"]["provider"] == "Google",
+    roles["preventive_reviewer"]["request_id"] == r["preventive_review"]["request_id"] == r["task_id"]+"-"+r["preventive_review"]["head_sha"][:12]+"-pre",
+    r["preventive_review"]["verdict"] == "NO_BLOCKING_FINDINGS" and r["preventive_review"]["counts"] == {"blocking":0,"advisory":3},
+    r["preventive_review"]["head_sha"] == git("rev-parse", r["pre_campaign_checkpoint"]["alignment"]+"^1"),
+    r["pre_campaign_checkpoint"]["record_sha256"] == hashlib.sha256(subprocess.check_output(["git","show",r["preventive_review"]["head_sha"]+":"+str(p)])).hexdigest(),
+    r["cycle_2"]["verdict"] == "NO_GO" and not r["cycle_2"]["credit_transferred"],
+    r["cycle_2"]["record_sha256"] == hashlib.sha256(subprocess.check_output(
+        ["git","show", r["cycle_2"]["candidate"] + ":" + str(p)])).hexdigest(),
+    r["base_sha"] == git("rev-parse", r["pre_campaign_checkpoint"]["alignment"]+"^2"),
+    r["cycle_2"]["candidate"] == git("rev-parse", r["previous_checkpoint"]["base"]+"^1"),
+    all(hashlib.sha256(subprocess.check_output(["git","show",r["cycle_1"]["candidate"]+":"+n])).hexdigest()==v for n,v in r["cycle_1"]["archived_artifacts"].items()),
+    r["cycle_1"]["preventive_review"]["reviewer"]["provider"] == "Google",
+    git("merge-base",r["cycle_1"]["candidate"],g2["commit"]) == r["cycle_1"]["candidate"],
+    review["request_id"] == review["reviewer"]["request_id"] == r["task_id"]+"-"+review["head_sha"][:12]+"-pre",
+    review["verdict"] == "BLOCKING_FINDINGS" and review["counts"] == {"blocking":6,"advisory":2},
+    git("merge-base",review["head_sha"],r["cycle_0"]["candidate"]) == review["head_sha"],
+    r["pre_campaign_gate"]["head"] == admission["head"] == r["commit"],
+    r["pre_campaign_gate"]["base"] == "6607b2d919278229f4fbc3b92d1699847d45ca38" == git("merge-base", r["commit"], "origin/main"),
+    len(set(admission["paths"])) == 35 and admission["status"] == "PASS" and len(admission["log_sha256"]) == 64,
+    git("merge-base",review["head_sha"],r["reader_regression"]["green"]) == review["head_sha"],
+    git("merge-base",r["commit"],r["reader_regression"]["green"]) == r["reader_regression"]["green"],
+    len(package["files"]) == 12,
+    {i["provider"] for i in roles["implementers"]} == {"OpenAI", "Anthropic"},
+    set(roles["verifier_excluded_providers"]) == {"OpenAI", "Anthropic", "Google"},
+    r["cycle_1"]["verifier"]["provider"] == "Anthropic",
+    review["reviewer"]["provider"] == "Google",
+    roles["implementers"][1]["agent"] == "Codex",
+    roles["implementers"][1]["model"] == "gpt-6.3-astra",
+    roles["implementers"][0]["agent"] == "Claude Fable 5.2",
+    roles["verifier_status"] == "GO_FOR_EVIDENCE_SEAL" and g2["roles"]["verifier_status"] == "PENDING_INDEPENDENT_VERIFICATION",
+    r["verification"] is None and r["independent_verification"]["verdict_status"] == "GO_FOR_EVIDENCE_SEAL",
+    r["campaign"]["execution_commit"] == r["commit"] == read(r["campaign"]["result"])["head"],
+    r["campaign"]["status"] == read(r["campaign"]["result"])["status"] == "PASS",
+    r["campaign"]["counts"] == read(r["campaign"]["result"])["counts"],
+    r["campaign"]["union"] == read(r["campaign"]["result"])["union"],
+    r["campaign"]["collection"] == read(r["campaign"]["result"])["collection"],
+    not any(r["campaign"]["host_residue"].values()),
+    r["campaign"]["distinct"]["exit_code"] == 0,
+    re.search(r"^%d passed, %d subtests passed in " % (r["campaign"]["distinct"]["passed"], r["campaign"]["distinct"]["subtests"]), Path(r["campaign"]["distinct"]["log"]).read_text(), re.M) is not None,
+    r["execution"]["bootstrap_commit"] == r["post_review_gate"]["head"] and git("rev-parse",r["commit"]+"^") == "a5a347a782e6364299f6306f7807c1f56523e877",
+    r["campaign"]["union"]["executed"] == r["campaign"]["union"]["collected"] == r["campaign"]["counts"]["tests"],
+    all(hashlib.sha256(subprocess.check_output(["git","show",r["cycle_2"]["candidate"]+":"+n])).hexdigest()==v for n,v in r["cycle_2"]["archived_artifacts"].items()),
+    r["campaign"]["implementation"]["provider"] == r["integration_execution"]["provider"],
+    r["campaign"]["implementation"]["model"] == r["integration_execution"]["model"],
+    r["cycle_3_repair"]["green"] == "2688f0320a08bda86946274c5a9b83e31f31b754" and r["requalification"]["execution_commit"] == g2["commit"] == ref["execution_commit"],
+    r["cycle_3_repair"]["contract"] == git("rev-parse", r["cycle_3_repair"]["pre_review_green"]+"^"),
+    r["cycle_3_repair"]["typing"]["before"] == "af2cf35c9b43f56010d56cd75e643074273069ae" == r["pre_campaign_checkpoint"]["alignment"],
+    r["cycle_3_repair"]["typing"]["after"] == "2688f0320a08bda86946274c5a9b83e31f31b754",
+    r["cycle_3_repair"]["green_exit"] == 0,
+    "142 passed, 1209 subtests passed" in r["cycle_3_repair"]["green_log"],
+    set(r["cycle_3_repair"]["dispositions"]) == {"VF-001", "VF-002", "VF-003"},
+    [m["failed_assertions"] for m in r["cycle_3_repair"]["red"]] == [42,20,20,20,3,1,1,3,1,2],
+    all(m["exit_code"] == 1 and m["test"] in tests and m["test_sha256"] == sha(m["test"].split("::")[0])
+        for m in r["cycle_3_repair"]["red"]),
+    r["cycle_2_repair"]["green"] == read_previous["requalification"]["execution_commit"],
+    len(r["cycle_2_repair"]["red"]) == 7,
+    all(m["exit_code"] == 1 and m["test"] in tests for m in r["cycle_2_repair"]["red"]),
+    [m["failed_assertions"] for m in r["cycle_2_repair"]["red"]] == [2,3,1,2,2,1,1],
+    r["cycle_2_repair"]["green_exit"] == 0,
+    "137 passed, 1079 subtests passed" in r["cycle_2_repair"]["green_log"],
+    set(r["cycle_2_repair"]["dispositions"]) == {"VF-001", "VF-002", "VF-003"},
+    r["cycle_0"]["verdict"] == "NO_GO" and not r["cycle_0"]["credit_transferred"],
+    len(r["coverage_repair"]["red"]) == 10,
+    r["gate_before_review"]["head"] == r["pre_campaign_checkpoint"]["commit"] == git("rev-parse",r["preventive_review"]["head_sha"]+"^"),
+    r["coverage_repair"]["green_exit"] == 0,
+    all(m["exit_code"] == 1 and m["test"] in tests for m in r["coverage_repair"]["red"]),
+    set(r["coverage_repair"]["dispositions"]) == {"VF-001", "VF-002"},
+    r["execution"]["agent"] == roles["implementers"][1]["agent"],
+    r["execution"]["provider"] == roles["implementers"][1]["provider"],
+    r["execution"]["model"] == roles["implementers"][1]["model"],
+    r["repair_cycle"] == 3 and g2["repair_cycle"] == 0,
+    prior["requalification"]["execution_commit"] == r["preventive_repair"]["green"],
+    git("merge-base",r["coverage_repair"]["green"],g2["commit"]) == r["coverage_repair"]["green"],
+    len(r["preventive_repair"]["before"]) == 6 and len(r["preventive_repair"]["after"]) == 13,
+    all(m["exit_code"] == 0 for m in r["preventive_repair"]["before"]),
+    all(m["exit_code"] == 1 for m in r["preventive_repair"]["after"]),
+    git("merge-base",r["path_regression"]["red"],g2["commit"]) == r["path_regression"]["red"],
+    git("merge-base",r["reader_regression"]["green"],r["path_regression"]["contract"]) == r["reader_regression"]["green"],
+    r["branch"] == g2["environment"]["branch"],
+    r["base_sha"] == table["inventory"]["base"],
+    r["commit"] == r["campaign"]["execution_commit"] == "28d9490d9221a9871621df707d64c7f9d632fc20" and table["inventory"]["head"] == "1ae53605a2aa28567f4607bdb34cec8ee43fa890",
+    r["self_check"]["table_sha256"] == sha(r["self_check"]["table"]),
+    r["claims"] == g2["claims"],
+    git("rev-parse","HEAD:inputs") == g2["inputs"]["inputs_tree"],
+    sha(g2["raw_output_path"]) == g2["raw_output_sha256"],
+    sha(g2["input_measurement"]["trace_path"]) == g2["input_measurement"]["trace_sha256"],
+]
+# Boundary of the S04 domain finding, independently of the shape rejections.
+from reports.tests.test_validate_alignment_invariants import MemoryTree, V, keys
+for identifier in ("OTHER", "GITHUB-BRANCH-PROTECTION-001"):
+    for status in ("OPEN", "RESOLVED", "RESOLVED_SERVER_SIDE"):
+        for protection in ("RESOLVED_SERVER_SIDE", "EXTERNAL_CONTROL_PENDING"):
+            tree = MemoryTree({
+                V.STATE: json.dumps({"blockers": [{"id": identifier, "status": status}]}),
+                V.RUNNER_CONFIG: json.dumps({"compensating_protection": {"status": protection}}),
+            })
+            expected = identifier != "OTHER" and status != "OPEN" and protection == "EXTERNAL_CONTROL_PENDING"
+            assert keys(V.check_runner_config(tree)) == (["S04:compensating-protection"] if expected else [])
+
+repair = r["preventive_repair"]
+for stage, rev in (("before", prior["preventive_review"]["head_sha"]), ("after", repair["green"])):
+    for mutant in repair[stage]:
+        lines = Path(repair["validator"]).read_text().splitlines(keepends=True)
+        index = mutant["line"] - 1
+        assert lines[index].strip() == mutant["before"]
+        lines[index] = lines[index].replace(mutant["before"], mutant["after"])
+        assert hashlib.sha256("".join(lines).encode()).hexdigest() == mutant["mutant_sha256"]
+        test = subprocess.check_output(["git", "show", rev + ":" + mutant["command"][-1]])
+        assert hashlib.sha256(test).hexdigest() == mutant["test_sha256"]
+mutants = [(block, mutant) for block in (r["coverage_repair"], r["cycle_2_repair"], r["cycle_3_repair"]) for mutant in block["red"]]
+for block, mutant in mutants:
+    original = subprocess.check_output(["git", "show", block["green"] + ":" + mutant["path"]])
+    assert original.count(mutant["before"].encode()) == 1
+    altered = original.replace(mutant["before"].encode(), mutant["after"].encode())
+    assert hashlib.sha256(altered).hexdigest() == mutant["mutant_sha256"]
+assert all(checks), [i for i,v in enumerate(checks) if not v]
+for item, path in [(r,p),(g2,ref["record"])]:
+    subprocess.run([sys.executable,"scripts/check_execution_commit_inputs.py","--execution-commit",item["commit"],"--record",str(path)],check=True,timeout=120)
+print(json.dumps(dict(head=git("rev-parse","HEAD"),rows=len(sites),cells=counts,tests=len(tests),role_checks=len(checks),errors=[],status="PASS"),sort_keys=True))
