@@ -11881,1331 +11881,1333 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 `IndexError: the dossier has no single fingerprint index`. GREEN dopo: 7 superati.
 
 <!-- rem0075-fingerprint-index -->
+
 ```json
 {
- "files": [
-  {
-   "bytes": 47029,
-   "execution_commit": "df80782e4983e7b06d34b7f297a22ab5eafab872",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/rem0075_record_tools.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 4,
-    "result": "REVIEW"
-   },
-   "sha256": "37a0fd65af4dff82591ded6ec82c352527244f2ded8b783ffa7a9bc5aaf2f36c"
-  },
-  {
-   "bytes": 6166,
-   "execution_commit": "862aa3a6a6c573d99d2e52b17f16287b0979ec7c",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/rem0075_self_check_inventory.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "9938874f06c050d5512be77c05ddcfd9047c7bd0849d0816e468679109695b7b"
-  },
-  {
-   "bytes": 19305,
-   "execution_commit": "12c72a7c3b6ae1bf2c51eda6d60a5d084089fdd7",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_ast_compare.py",
-   "scan": {
-    "classes": [
-     "email"
-    ],
-    "redactions": 4,
-    "result": "REVIEW"
-   },
-   "sha256": "e82753c1b4d82b4a40915b8f9e256d2f875c093f5ee1dcf0e1c2df185e7a2438"
-  },
-  {
-   "bytes": 48838,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
-   "kind": "test",
-   "origins": [
+  "files": [
     {
-     "inventory_line": 189,
-     "path": "rem-0049-tools/build_evidence.py",
-     "sha256": "01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654"
+      "bytes": 54081,
+      "execution_commit": "48da39719f29777c31252c15661de8e7446008e7",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/rem0075_record_tools.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 4,
+        "result": "REVIEW"
+      },
+      "sha256": "c3b272f8f398eb4ea1e056e97c39551c196dc0f4cec93366fe2657113faa38a2"
     },
     {
-     "inventory_line": 190,
-     "path": "rem-0051-r1-tools/build_evidence.py",
-     "sha256": "0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f"
+      "bytes": 6166,
+      "execution_commit": "862aa3a6a6c573d99d2e52b17f16287b0979ec7c",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/rem0075_self_check_inventory.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "9938874f06c050d5512be77c05ddcfd9047c7bd0849d0816e468679109695b7b"
     },
     {
-     "inventory_line": 193,
-     "path": "rem-0052-tools/build_evidence.py",
-     "sha256": "6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d"
+      "bytes": 19305,
+      "execution_commit": "12c72a7c3b6ae1bf2c51eda6d60a5d084089fdd7",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_ast_compare.py",
+      "scan": {
+        "classes": [
+          "email"
+        ],
+        "redactions": 4,
+        "result": "REVIEW"
+      },
+      "sha256": "e82753c1b4d82b4a40915b8f9e256d2f875c093f5ee1dcf0e1c2df185e7a2438"
     },
     {
-     "inventory_line": 194,
-     "path": "rem-0053-tools/build_evidence.py",
-     "sha256": "1542cea52cbb948c49b978b742d27e15689573b73add93ec115c688acabdf7d9"
+      "bytes": 48838,
+      "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 189,
+          "path": "rem-0049-tools/build_evidence.py",
+          "sha256": "01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654"
+        },
+        {
+          "inventory_line": 190,
+          "path": "rem-0051-r1-tools/build_evidence.py",
+          "sha256": "0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f"
+        },
+        {
+          "inventory_line": 193,
+          "path": "rem-0052-tools/build_evidence.py",
+          "sha256": "6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d"
+        },
+        {
+          "inventory_line": 194,
+          "path": "rem-0053-tools/build_evidence.py",
+          "sha256": "1542cea52cbb948c49b978b742d27e15689573b73add93ec115c688acabdf7d9"
+        },
+        {
+          "inventory_line": 195,
+          "path": "rem-0054-tools/build_evidence.py",
+          "sha256": "a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4"
+        },
+        {
+          "inventory_line": 196,
+          "path": "rem-0054-tools/build_evidence_cycle1.py",
+          "sha256": "5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_build_0061.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 5,
+        "result": "REVIEW"
+      },
+      "sha256": "97a7bd7fb686aefa9a4631b2f89bd53b87c17423d3df06c65d009e2e8f522edf"
     },
     {
-     "inventory_line": 195,
-     "path": "rem-0054-tools/build_evidence.py",
-     "sha256": "a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4"
+      "bytes": 63569,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_check_evidence.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "fa5519e5361ac6cd82e57b69f7a53906fb5c672a756a19dc4d36db6459ee1628"
     },
     {
-     "inventory_line": 196,
-     "path": "rem-0054-tools/build_evidence_cycle1.py",
-     "sha256": "5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c"
+      "bytes": 19928,
+      "execution_commit": "df80782e4983e7b06d34b7f297a22ab5eafab872",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_deposit.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 3,
+        "result": "REVIEW"
+      },
+      "sha256": "0643f7e9f8b11c5b2af6a7fc31bbdff711a0633bcff3558111f8dc4ae49feb32"
+    },
+    {
+      "bytes": 36083,
+      "execution_commit": "48da39719f29777c31252c15661de8e7446008e7",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_record_tools.py",
+      "scan": {
+        "classes": [
+          "home_path"
+        ],
+        "redactions": 2,
+        "result": "REVIEW"
+      },
+      "sha256": "7199745bfb1d968d8de961eb51f3e720a15fe281b95eba6556d00fa18c4af8b4"
+    },
+    {
+      "bytes": 7489,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_register_control_plane.py",
+      "scan": {
+        "classes": [
+          "credential_assignment",
+          "spiffe_agent"
+        ],
+        "redactions": 2,
+        "result": "REVIEW"
+      },
+      "sha256": "0825731c9d219b3a071dd42ab8d31398449e3d0a3b55d8171f36eae96c6acce6"
+    },
+    {
+      "bytes": 9902,
+      "execution_commit": "f5ec2e48632266e7b799bbed702be464b8e39272",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_registration.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "9b8ceda68a652448b6743d0a0ccd3839d50701758625a27892f3d527dfbe4059"
+    },
+    {
+      "bytes": 28988,
+      "execution_commit": "7d7857f97c82fe93be10adc2a7bf557f1994be72",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0017.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "6913baad86e9ee935f70990c0327f0379ef871ff7febc082330d524919e4b9b6"
+    },
+    {
+      "bytes": 331511,
+      "execution_commit": "da223b276224622c80c75aa7bf88894c34ca2ec8",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 146,
+          "path": "ocor-dev-0051-repair1/campaign/mutation_probe.py",
+          "sha256": "76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce"
+        },
+        {
+          "inventory_line": 151,
+          "path": "ocor-dev-0056/repair1/mutation_probe.py",
+          "sha256": "6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e"
+        },
+        {
+          "inventory_line": 152,
+          "path": "ocor-dev-0058/repair2/mutation_probe.py",
+          "sha256": "a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9"
+        },
+        {
+          "inventory_line": 153,
+          "path": "ocor-dev-0059/repair1/mutation_probe.py",
+          "sha256": "0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee"
+        },
+        {
+          "inventory_line": 154,
+          "path": "ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py",
+          "sha256": "a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9"
+        },
+        {
+          "inventory_line": 174,
+          "path": "repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py",
+          "sha256": "8e7181f15726636732a96a14933a6f20cb3d092f74a4e8a8027493fc14ae56df"
+        },
+        {
+          "inventory_line": 175,
+          "path": "repair0049c8/red_probe.py",
+          "sha256": "fe9353cdfc0ebbb5fd89a3a42c92fcabe9fc0ad0880dab7eff5b6b569b6c5d82"
+        },
+        {
+          "inventory_line": 177,
+          "path": "rvw03-audit-20261012/probe.py",
+          "sha256": "350797f5344adf50a23f61c93dc7cace9374a8c66283f9e6797c2571c15593ec"
+        },
+        {
+          "inventory_line": 280,
+          "path": "rem-0060/iter6/coherence_scan.py",
+          "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
+        },
+        {
+          "inventory_line": 284,
+          "path": "rem-0063/cycle10-contract-final/scan_roles.py",
+          "sha256": "0cd2211dab63b4a1b6b51184e7eac9877a1c2debc886957b16f035a039b0cada"
+        },
+        {
+          "inventory_line": 285,
+          "path": "rem-0063/cycle10-phase-a-review2/scan_roles.py",
+          "sha256": "75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320"
+        },
+        {
+          "inventory_line": 286,
+          "path": "rem-0063/cycle11/role_scan_cycle11.py",
+          "sha256": "81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119"
+        },
+        {
+          "inventory_line": 287,
+          "path": "rem-0063/cycle12/role_scan_cycle12.py",
+          "sha256": "fe35ddddbf5ce27a174e2958281c356edaaf6eed2e74ab5670fb406cea184ae1"
+        },
+        {
+          "inventory_line": 288,
+          "path": "rem-0063/cycle12/role_scan_cycle12_review.py",
+          "sha256": "da00cc69e6c8bb8abd4558392267a0d59e7eac1d14a99328cb856e9a825c8db5"
+        },
+        {
+          "inventory_line": 289,
+          "path": "rem-0063/cycle12/role_scan_cycle12c.py",
+          "sha256": "6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041"
+        },
+        {
+          "inventory_line": 291,
+          "path": "rem-0063/cycle13-review-fix-20261120/role-scan.py",
+          "sha256": "d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba"
+        },
+        {
+          "inventory_line": 293,
+          "path": "rem-0063/cycle9/role_scan_cycle9.py",
+          "sha256": "ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d"
+        },
+        {
+          "inventory_line": 294,
+          "path": "rem-0063/cycle9/role_scan_cycle9_repair.py",
+          "sha256": "6edcc5e6786e397fd0a1755a34d2265a06a0db734cbf411475d8a579923ba93f"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_rem0019.py",
+      "scan": {
+        "classes": [
+          "credential_assignment",
+          "email"
+        ],
+        "redactions": 14,
+        "result": "REVIEW"
+      },
+      "sha256": "09085b582ae649774089aaac708e7630e4dc5eda0d85cd7a204024fa12f68ead"
+    },
+    {
+      "bytes": 16027,
+      "execution_commit": "b65016324423e816b5354b3aeb059a9eeb0137eb",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0046.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "011834d80d74bf36a8feeb77ebb69342c76a28a77d4357ed003e2caba3a79301"
+    },
+    {
+      "bytes": 4206,
+      "execution_commit": "b60b11c267a4cfd9ab8c94cf156c2527a9b5fa0d",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0053.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "1825305355bd81b4dcd01e4f46aaa6a0677fbb56fa389dc256acbaff64bdae74"
+    },
+    {
+      "bytes": 7547,
+      "execution_commit": "123c194df9ccf4cbe878ae3adcb62114f92bfe11",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0054.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "f88d8d2ce153caa84b18861af2b06f237e23db869c1f9baf20e277c3434c7108"
+    },
+    {
+      "bytes": 11585,
+      "execution_commit": "ffb79c6a59a4b52a2feabd5baadfce41a7b67464",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 162,
+          "path": "rem-0056/iter2/ratelimit.py",
+          "sha256": "873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_rem0056.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "e5a94ff4d90ec2aa70650807148b0194348b50bc4a65e808eedcb9addb7b55c2"
+    },
+    {
+      "bytes": 18758,
+      "execution_commit": "e1362d787ad8c640ac40b730ab2785f8b6fd3663",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0059.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "7c5d7066e9ba1383253a4123dcd3c943e48b56eac5bbc30daae589e6e90f39e1"
+    },
+    {
+      "bytes": 54226,
+      "execution_commit": "985f7b63e8d8205398328e7df114946b4e1fc17c",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 279,
+          "path": "rem-0060/iter6/cell_scan.py",
+          "sha256": "9cc2f9a5565016f830ec2a0ad5298b70701ec40c8d09e1b4489ea0979b235eb6"
+        },
+        {
+          "inventory_line": 280,
+          "path": "rem-0060/iter6/coherence_scan.py",
+          "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_rem0060.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "95f6b9589b7220aa5029074f00d561780e772c2de6ca5cb156347862f77c495c"
+    },
+    {
+      "bytes": 29622,
+      "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 281,
+          "path": "rem-0062/allowlist_precheck.py",
+          "sha256": "9b9fbf088291742c387d02b8eb7965d5c5fece1afd14b4bbf127115aa3d2f117"
+        },
+        {
+          "inventory_line": 282,
+          "path": "rem-0062/path_inventory.py",
+          "sha256": "ab95dc0fb891189dc8849b2558d69d8f19cb7e614a0618314b2499d005e74f8c"
+        },
+        {
+          "inventory_line": 283,
+          "path": "rem-0062/scan_self_check.py",
+          "sha256": "8b5aa4d11db493a549296409210be83ebe603f765a6cf70e3f7f3ce46ef11a1e"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_rem0062.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "8a15414767b7f3954ea775238103a7d0fca39e8cf3c60e3fa6abe57555247934"
+    },
+    {
+      "bytes": 41427,
+      "execution_commit": "784f51c598de4720324e88fc37264a3b8aff2fdb",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0063.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "aa79ce9ede7070143a4eea01c72a2a5eb303447be9ef63fcb5266d275783a088"
+    },
+    {
+      "bytes": 36535,
+      "execution_commit": "df6a0f8f13d505a87f046479cb5eab3c02a976d6",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 296,
+          "path": "rem-0064/scan_roles.py",
+          "sha256": "d2ea470d0ad4dc791e65604314abc0f81df0cd5cc76a5934f9164ae145a9d885"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_rem0064.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "1a2dc754318112ed5631c30e31deaead9e367b4341acf7f4f806a83146b54709"
+    },
+    {
+      "bytes": 39188,
+      "execution_commit": "a91252c126247a4dd59005cd2ad312b348a8ff47",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 298,
+          "path": "rem-0068-ciclo1/record/scans.py",
+          "sha256": "4f7c9ff7e24c99fc0b2099a6b9ce148a7919f27728102d306591fb6d612f32fd"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_rem0068.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "40b5a0dd9608360a0aa870d3c783faba220bacc713f5054f02e7725075385263"
+    },
+    {
+      "bytes": 12889,
+      "execution_commit": "bc3eb3c778f1e24f68a68ccf22a897ea1281aa7d",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0070.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "3acc97c751482861eb5f30c5417fec4b2a8c3d8aa424141ade09b6e4bd678539"
+    },
+    {
+      "bytes": 7143,
+      "execution_commit": "1e05fd220a68087e26ea590630aab32d3bd3a4f1",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_rem0071.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "85d94993de29d3cb978702ee58fcdba4141e49a442d0019fad5c15d5453b8a79"
+    },
+    {
+      "bytes": 18565,
+      "execution_commit": "d676d69ec1896589e113446f7178c4daec4cf8ad",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_repair7.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "c6f86c1c4ba22e8bc0f45c91bb77adfb394353612f488b0984609332b1380110"
+    },
+    {
+      "bytes": 17546,
+      "execution_commit": "ac2518ded3264006b04c38f2a0d7b4c6e36c861c",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_spire_live_denials.py",
+      "scan": {
+        "classes": [
+          "credential_assignment",
+          "spiffe_agent"
+        ],
+        "redactions": 2,
+        "result": "REVIEW"
+      },
+      "sha256": "462f8229378218a67714f42c4a76e1809e9c1b0aee51cb1fbae6c3e13d212cb0"
+    },
+    {
+      "bytes": 3208,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "test",
+      "origins": [],
+      "path": "reports/tests/test_rem0075_strict_json.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "993e2e8690886d7ddd16998fa817dcfd7fd3be082ffcbd0e27ac52f62f3e9474"
+    },
+    {
+      "bytes": 11661,
+      "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+      "kind": "test",
+      "origins": [
+        {
+          "inventory_line": 310,
+          "path": "ocor-dev-rem-0069/pregate-80a2c854/supply_scan.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 311,
+          "path": "ocor-dev-rem-0069/pregate-eaae5f0/supply_scan.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 312,
+          "path": "rem-0040/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 313,
+          "path": "rem-0041-overlay/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 314,
+          "path": "rem-0041/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 315,
+          "path": "rem-0042/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        }
+      ],
+      "path": "reports/tests/test_rem0075_supply_chain.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "1876edf1798cc716e0e2815bf72f26e14779d6cc4f37531de3d5653b312186d7"
+    },
+    {
+      "bytes": 13302,
+      "execution_commit": "d541efccc0c13ece8c0fa3952b8913bc86702a04",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 112,
+          "path": "rem-0051/tools/ast_compare.py",
+          "sha256": "7be3019502b14c94d6d742403eec7cf7dcfca63a113afa1cb6dc9abaa2c33b5f"
+        },
+        {
+          "inventory_line": 113,
+          "path": "rem-0053/ast_compare.py",
+          "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
+        },
+        {
+          "inventory_line": 114,
+          "path": "rem-0054/ast_compare.py",
+          "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
+        },
+        {
+          "inventory_line": 116,
+          "path": "rem-0057/ast_compare.py",
+          "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
+        },
+        {
+          "inventory_line": 117,
+          "path": "rem-0058/ast_compare.py",
+          "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
+        },
+        {
+          "inventory_line": 118,
+          "path": "rem-0059/ast_compare.py",
+          "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
+        }
+      ],
+      "path": "scripts/evidence_tools/ast_compare.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "f111e75a1220abd5c530bbd101d1a3ec5079a5ff5acb23383a888e4ad5b19ba9"
+    },
+    {
+      "bytes": 50066,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 189,
+          "path": "rem-0049-tools/build_evidence.py",
+          "sha256": "01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654"
+        },
+        {
+          "inventory_line": 190,
+          "path": "rem-0051-r1-tools/build_evidence.py",
+          "sha256": "0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f"
+        },
+        {
+          "inventory_line": 191,
+          "path": "rem-0051-r2-tools/build_evidence.py",
+          "sha256": "8a0d7e684a76600c6157a15126ea3549d4761fbf7ce8e1dc2b728168fb07b782"
+        },
+        {
+          "inventory_line": 192,
+          "path": "rem-0051-tools/build_evidence.py",
+          "sha256": "f7f3750de95a2bd5fd944bb5bf9b07565c19dcc6204cef217a941aef6d5a447a"
+        },
+        {
+          "inventory_line": 193,
+          "path": "rem-0052-tools/build_evidence.py",
+          "sha256": "6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d"
+        },
+        {
+          "inventory_line": 195,
+          "path": "rem-0054-tools/build_evidence.py",
+          "sha256": "a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4"
+        },
+        {
+          "inventory_line": 196,
+          "path": "rem-0054-tools/build_evidence_cycle1.py",
+          "sha256": "5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c"
+        }
+      ],
+      "path": "scripts/evidence_tools/build_0061.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "de19ba9438bf4835bb251471f782a20f494d267633d0407671e79765396cb14d"
+    },
+    {
+      "bytes": 69480,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 134,
+          "path": "rem-0019/check_evidence.py",
+          "sha256": "9058cd149123dc4bb20b6a21b9d8b3edfd6a3ba11dd0194e87d0c613337c6cee"
+        },
+        {
+          "inventory_line": 135,
+          "path": "rem-0020/check_evidence.py",
+          "sha256": "5b7cd9a74f376733b467f1f151ad72dcab04e6203793b4c3ebb1a39b213e253f"
+        },
+        {
+          "inventory_line": 136,
+          "path": "rem-0021/check_evidence.py",
+          "sha256": "4e9d3eee48e2457b3dbf0bb1170f60574f8209516826d0d2aba33138c930e7e7"
+        },
+        {
+          "inventory_line": 137,
+          "path": "rem-0024-impl/check_evidence.py",
+          "sha256": "e2db035d8598aa11988b7309a1b03f35bd85e95ba2362a0d76428746a3e152c2"
+        },
+        {
+          "inventory_line": 138,
+          "path": "rem-0025/check_evidence.py",
+          "sha256": "306c377ed611124e0f05b2b0ea87e473346c5a02374abe2535007488d519f5ca"
+        },
+        {
+          "inventory_line": 139,
+          "path": "rem-0026/check_evidence.py",
+          "sha256": "8589276d65e76e79ec14bc4651b360aa1dac8096e0c2da2d09c034507ee45417"
+        },
+        {
+          "inventory_line": 140,
+          "path": "rem-0027-r1/check_evidence.py",
+          "sha256": "ae9ce117a66367f0ab52124433c84d7953b1da479654c401b045538be804f15c"
+        },
+        {
+          "inventory_line": 141,
+          "path": "rem-0027/check_evidence.py",
+          "sha256": "990527f98e11ba1eafef417fa47e5cdd0fb3339288a64eeaddc41ec60187f7c8"
+        }
+      ],
+      "path": "scripts/evidence_tools/check_evidence.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 2,
+        "result": "REVIEW"
+      },
+      "sha256": "d6b7371fbbd7e32764ce180d4b177372a1c546d6f9367fd9fd553d14a33264be"
+    },
+    {
+      "bytes": 22644,
+      "execution_commit": "df80782e4983e7b06d34b7f297a22ab5eafab872",
+      "kind": "tool",
+      "origins": [],
+      "path": "scripts/evidence_tools/deposit.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 2,
+        "result": "REVIEW"
+      },
+      "sha256": "20dee9ea81cf5f3b87e2d822f884057841e4df2c7928c214ca5af16c5b9dd74a"
+    },
+    {
+      "bytes": 37879,
+      "execution_commit": "047c6d4a45e3c520c0fa5121a35ac2b8720ab849",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 111,
+          "path": "dr-rem0038-consolidation/equivalence.py",
+          "sha256": "42787c9e020f6bd9624433f47481128bae658cd7dcc48fcb41ce170074a9286c"
+        }
+      ],
+      "path": "scripts/evidence_tools/guard_equivalence.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "d150bd2ff2d8e9137602b1359a8319239aaab3cd0ac263d460caa8770c858be7"
+    },
+    {
+      "bytes": 5752,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 301,
+          "path": "fuseki-identity-20261008/register_control_plane.py",
+          "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
+        },
+        {
+          "inventory_line": 302,
+          "path": "ocor-dev-0050/register_control_plane.py",
+          "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
+        },
+        {
+          "inventory_line": 303,
+          "path": "ocor-dev-0051-repair1/campaign/register_control_plane.py",
+          "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
+        },
+        {
+          "inventory_line": 304,
+          "path": "ocor-dev-0052/register_control_plane.py",
+          "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
+        },
+        {
+          "inventory_line": 305,
+          "path": "ocor-dev-0056/r1q/register_control_plane.py",
+          "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
+        },
+        {
+          "inventory_line": 306,
+          "path": "ocor-dev-0057/campaign/register_control_plane.py",
+          "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
+        },
+        {
+          "inventory_line": 307,
+          "path": "rem-0022/register_control_plane.py",
+          "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
+        },
+        {
+          "inventory_line": 308,
+          "path": "rem0017-realign-20261009/register_control_plane.py",
+          "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
+        },
+        {
+          "inventory_line": 309,
+          "path": "rem0022-ci-evidence/register_control_plane.py",
+          "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
+        }
+      ],
+      "path": "scripts/evidence_tools/register_control_plane.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "4e4fd3ac225a3a69e89208311d73c9081dd8d512aa892a2eeeac65c542e53c7f"
+    },
+    {
+      "bytes": 8256,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [],
+      "path": "scripts/evidence_tools/registration.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "666988adbe4ac08da51ce010cd97280edc9c364bbaeef1bbc7c1be9d37dd8b3b"
+    },
+    {
+      "bytes": 27448,
+      "execution_commit": "7d7857f97c82fe93be10adc2a7bf557f1994be72",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 166,
+          "path": "rem0017-offline-diagnosis-20261012/analyze_core.py",
+          "sha256": "37b32902aaabfcd24ab4d474cc52c9e6f4d3c67e95da5d2aa273282530d67a80"
+        },
+        {
+          "inventory_line": 167,
+          "path": "rem0017-pin-rebalance-20261015/check_workflow.py",
+          "sha256": "d4e939ac32e43dd22ce77729d527d0b87f65635bb9e5c39a21a3865003cc2f66"
+        },
+        {
+          "inventory_line": 168,
+          "path": "rem0017-realign-20261009/phase2.py",
+          "sha256": "d6e1c84899bc5d5aec38872d6c1bd7fa9f31327cbb554af03e441354cb3e1d29"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0017.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "4b81660f377f988b04f51d2079843f698e70a5c16a007ea129a0c620a24df50a"
+    },
+    {
+      "bytes": 283708,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 146,
+          "path": "ocor-dev-0051-repair1/campaign/mutation_probe.py",
+          "sha256": "76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce"
+        },
+        {
+          "inventory_line": 151,
+          "path": "ocor-dev-0056/repair1/mutation_probe.py",
+          "sha256": "6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e"
+        },
+        {
+          "inventory_line": 152,
+          "path": "ocor-dev-0058/repair2/mutation_probe.py",
+          "sha256": "a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9"
+        },
+        {
+          "inventory_line": 153,
+          "path": "ocor-dev-0059/repair1/mutation_probe.py",
+          "sha256": "0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee"
+        },
+        {
+          "inventory_line": 154,
+          "path": "ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py",
+          "sha256": "a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9"
+        },
+        {
+          "inventory_line": 280,
+          "path": "rem-0060/iter6/coherence_scan.py",
+          "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
+        },
+        {
+          "inventory_line": 284,
+          "path": "rem-0063/cycle10-contract-final/scan_roles.py",
+          "sha256": "0cd2211dab63b4a1b6b51184e7eac9877a1c2debc886957b16f035a039b0cada"
+        },
+        {
+          "inventory_line": 285,
+          "path": "rem-0063/cycle10-phase-a-review2/scan_roles.py",
+          "sha256": "75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320"
+        },
+        {
+          "inventory_line": 286,
+          "path": "rem-0063/cycle11/role_scan_cycle11.py",
+          "sha256": "81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119"
+        },
+        {
+          "inventory_line": 287,
+          "path": "rem-0063/cycle12/role_scan_cycle12.py",
+          "sha256": "fe35ddddbf5ce27a174e2958281c356edaaf6eed2e74ab5670fb406cea184ae1"
+        },
+        {
+          "inventory_line": 288,
+          "path": "rem-0063/cycle12/role_scan_cycle12_review.py",
+          "sha256": "da00cc69e6c8bb8abd4558392267a0d59e7eac1d14a99328cb856e9a825c8db5"
+        },
+        {
+          "inventory_line": 289,
+          "path": "rem-0063/cycle12/role_scan_cycle12c.py",
+          "sha256": "6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041"
+        },
+        {
+          "inventory_line": 291,
+          "path": "rem-0063/cycle13-review-fix-20261120/role-scan.py",
+          "sha256": "d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba"
+        },
+        {
+          "inventory_line": 293,
+          "path": "rem-0063/cycle9/role_scan_cycle9.py",
+          "sha256": "ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d"
+        },
+        {
+          "inventory_line": 294,
+          "path": "rem-0063/cycle9/role_scan_cycle9_repair.py",
+          "sha256": "6edcc5e6786e397fd0a1755a34d2265a06a0db734cbf411475d8a579923ba93f"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0019.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 7,
+        "result": "REVIEW"
+      },
+      "sha256": "90f25312276661c262d65ab40a9bc313a7a9c2eda2d4331cc022cde8d4a38cea"
+    },
+    {
+      "bytes": 15527,
+      "execution_commit": "ccf1447c651d73f1285fff54236717a72dc91f42",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 276,
+          "path": "rem-0046/build_reverse_index.py",
+          "sha256": "743d76a504972665e270a7f2d0788e80ab8364a7afec1e272daf58be72756a1b"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0046.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "9df10223ec767299976449b9182727e07468cce101167c66dc3f08a27b493d47"
+    },
+    {
+      "bytes": 2596,
+      "execution_commit": "b60b11c267a4cfd9ab8c94cf156c2527a9b5fa0d",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 111,
+          "path": "dr-rem0038-consolidation/equivalence.py",
+          "sha256": "42787c9e020f6bd9624433f47481128bae658cd7dcc48fcb41ce170074a9286c"
+        },
+        {
+          "inventory_line": 235,
+          "path": "rem-0053/redgreen.sh",
+          "sha256": "4ddb07588bed24ca297d03491fbe2e1c9bed17a241d6c96ab85986cae8c6aae8"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0053.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "19b467734bb26126ce7e12612d56e703f283718cc4901369e7c85d62f7ad6121"
+    },
+    {
+      "bytes": 8726,
+      "execution_commit": "123c194df9ccf4cbe878ae3adcb62114f92bfe11",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 115,
+          "path": "rem-0054/iter3/ast_rename_compare.py",
+          "sha256": "d6febcf2680d6cf0f59f819e3cda2515c1519a95f8feb5fed04c3e70f99823fd"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0054.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "6f26caaa2b2481d95031cbbbeceb450266f655aa7547c775968ee6fcb75a9225"
+    },
+    {
+      "bytes": 10562,
+      "execution_commit": "ffb79c6a59a4b52a2feabd5baadfce41a7b67464",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 161,
+          "path": "rem-0056/iter2/memsample.sh",
+          "sha256": "3ce411df9bd9984be5a759ae8e2676a019de28ef10001bfdff60feb807f994a3"
+        },
+        {
+          "inventory_line": 162,
+          "path": "rem-0056/iter2/ratelimit.py",
+          "sha256": "873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0056.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 2,
+        "result": "REVIEW"
+      },
+      "sha256": "6b3413b9b4c30b24762d066e4c7dc7db26987ca04a7c80386673ac73b1e43b32"
+    },
+    {
+      "bytes": 9025,
+      "execution_commit": "e1362d787ad8c640ac40b730ab2785f8b6fd3663",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 277,
+          "path": "rem-0059/iter9/cell_scan.py",
+          "sha256": "b01b28f56d17bcbd2a1a302c88f27156495bc5cd0939b7817630dc680cc6ce8d"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0059.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "1938d2131bafbe519757f379d34b3931fbeb4833ece5390ad3380276e719e258"
+    },
+    {
+      "bytes": 27020,
+      "execution_commit": "985f7b63e8d8205398328e7df114946b4e1fc17c",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 278,
+          "path": "rem-0060/iter2/registry_check.py",
+          "sha256": "66d9a300c91241acdf38dd0352ba232156b135fed15903c56ef91061476831af"
+        },
+        {
+          "inventory_line": 279,
+          "path": "rem-0060/iter6/cell_scan.py",
+          "sha256": "9cc2f9a5565016f830ec2a0ad5298b70701ec40c8d09e1b4489ea0979b235eb6"
+        },
+        {
+          "inventory_line": 280,
+          "path": "rem-0060/iter6/coherence_scan.py",
+          "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0060.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 1,
+        "result": "REVIEW"
+      },
+      "sha256": "25105f9166a522155651b74472bfb7b12cb8ec802833e240842d8e3dce49f9bc"
+    },
+    {
+      "bytes": 15663,
+      "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 281,
+          "path": "rem-0062/allowlist_precheck.py",
+          "sha256": "9b9fbf088291742c387d02b8eb7965d5c5fece1afd14b4bbf127115aa3d2f117"
+        },
+        {
+          "inventory_line": 282,
+          "path": "rem-0062/path_inventory.py",
+          "sha256": "ab95dc0fb891189dc8849b2558d69d8f19cb7e614a0618314b2499d005e74f8c"
+        },
+        {
+          "inventory_line": 283,
+          "path": "rem-0062/scan_self_check.py",
+          "sha256": "8b5aa4d11db493a549296409210be83ebe603f765a6cf70e3f7f3ce46ef11a1e"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0062.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "51e68cf8cefb915e376e31810ee73edeb33b49142e048770ef35e1878d191df3"
+    },
+    {
+      "bytes": 22932,
+      "execution_commit": "784f51c598de4720324e88fc37264a3b8aff2fdb",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 290,
+          "path": "rem-0063/cycle13-review-fix-20261120/registry-check.py",
+          "sha256": "7d5a5aa333740523a5d55557012b247139fc512d7fa40536c4e0e6e473913762"
+        },
+        {
+          "inventory_line": 292,
+          "path": "rem-0063/cycle9/cell_scan_cycle9.py",
+          "sha256": "8117a7e1a599ed05bb5cc3e04bd2746afcde9644bf78130f59b408da282ea305"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0063.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "93b9a0cd8d909d9ffcbc018d5e012ac1bf8ddd7acdfe67c7f12e68c1ddd1be5c"
+    },
+    {
+      "bytes": 21813,
+      "execution_commit": "df6a0f8f13d505a87f046479cb5eab3c02a976d6",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 295,
+          "path": "rem-0064/path_inventory.py",
+          "sha256": "ad6c0bc4fca5366fe01ca93755e1eb5dc43c200af4133b4459a18b2533dcfac7"
+        },
+        {
+          "inventory_line": 296,
+          "path": "rem-0064/scan_roles.py",
+          "sha256": "d2ea470d0ad4dc791e65604314abc0f81df0cd5cc76a5934f9164ae145a9d885"
+        },
+        {
+          "inventory_line": 297,
+          "path": "rem-0064/scan_self_check.py",
+          "sha256": "750b816fe226e74c5cd4e7c624c6d12ab9d231226094dbe5ea6a2334e06baac3"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0064.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "5f8137c52a6ace3fa63bd997b4f9374b9c02e7c412e2bee4972196fd7471d44d"
+    },
+    {
+      "bytes": 55424,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 197,
+          "path": "rem-0068-ciclo2/record_cycle2.py",
+          "sha256": "b0a71d3e95b2d5bef0d3513b6e97df8f35679a00c8874ddda7c4b2bf2bd85657"
+        },
+        {
+          "inventory_line": 298,
+          "path": "rem-0068-ciclo1/record/scans.py",
+          "sha256": "4f7c9ff7e24c99fc0b2099a6b9ce148a7919f27728102d306591fb6d612f32fd"
+        },
+        {
+          "inventory_line": 299,
+          "path": "rem-0068-ciclo2/scans3.py",
+          "sha256": "aac05fac8ac283c42791491d7d82c31973d194f9d4c014bb0884bfb070437e40"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0068.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 5,
+        "result": "REVIEW"
+      },
+      "sha256": "ff23923955e245ef833767954f8aa717b5c8402b23eb3a27e104901a6c1e049e"
+    },
+    {
+      "bytes": 17583,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 300,
+          "path": "rem-0070/prereview-20261212/scan.py",
+          "sha256": "a23565c8f38644127ba61c6685edb0fad2638ae96082b4fd7a42b8c70fbe1f2f"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0070.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "ace0538a5d0b86c42268a364c9be81fd1095215171a089df6fd08232c6726eb3"
+    },
+    {
+      "bytes": 4945,
+      "execution_commit": "1e05fd220a68087e26ea590630aab32d3bd3a4f1",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 198,
+          "path": "rem-0071/cycle0-disposition/seal.py",
+          "sha256": "5f58e547971b91605dc34c01567aefa1c49853f0b3a20864dc3656e5697292ce"
+        }
+      ],
+      "path": "scripts/evidence_tools/rem0071.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "708e9727533abd9396d8fabf9ea25da4c42ee481a2b0768e81ec2cd4e3d433be"
+    },
+    {
+      "bytes": 17956,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 176,
+          "path": "repair7/check_candidate.py",
+          "sha256": "31b1e037d7884d34439af07c9375cecb8a2bbc9d8f15594a8962a0d3495fef47"
+        }
+      ],
+      "path": "scripts/evidence_tools/repair7.py",
+      "scan": {
+        "classes": [],
+        "redactions": 0,
+        "result": "PASS"
+      },
+      "sha256": "d996102d1df1ca135d8b255f968f12f35ccfcb6ef95ab656523d13427518489c"
+    },
+    {
+      "bytes": 19634,
+      "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+      "kind": "tool",
+      "origins": [
+        {
+          "inventory_line": 310,
+          "path": "ocor-dev-rem-0069/pregate-80a2c854/supply_scan.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 311,
+          "path": "ocor-dev-rem-0069/pregate-eaae5f0/supply_scan.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 312,
+          "path": "rem-0040/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 313,
+          "path": "rem-0041-overlay/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 314,
+          "path": "rem-0041/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        },
+        {
+          "inventory_line": 315,
+          "path": "rem-0042/supply_chain.py",
+          "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+        }
+      ],
+      "path": "scripts/evidence_tools/supply_chain.py",
+      "scan": {
+        "classes": [
+          "credential_assignment"
+        ],
+        "redactions": 3,
+        "result": "REVIEW"
+      },
+      "sha256": "b401e0bfb0c2b11e08f24cc473b4be22f4c95790831bbff8e9bf4551ed378886"
     }
-   ],
-   "path": "reports/tests/test_rem0075_build_0061.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 5,
-    "result": "REVIEW"
-   },
-   "sha256": "97a7bd7fb686aefa9a4631b2f89bd53b87c17423d3df06c65d009e2e8f522edf"
-  },
-  {
-   "bytes": 63569,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_check_evidence.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "fa5519e5361ac6cd82e57b69f7a53906fb5c672a756a19dc4d36db6459ee1628"
-  },
-  {
-   "bytes": 19928,
-   "execution_commit": "df80782e4983e7b06d34b7f297a22ab5eafab872",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_deposit.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 3,
-    "result": "REVIEW"
-   },
-   "sha256": "0643f7e9f8b11c5b2af6a7fc31bbdff711a0633bcff3558111f8dc4ae49feb32"
-  },
-  {
-   "bytes": 28869,
-   "execution_commit": "df80782e4983e7b06d34b7f297a22ab5eafab872",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_record_tools.py",
-   "scan": {
-    "classes": [
-     "home_path"
-    ],
-    "redactions": 2,
-    "result": "REVIEW"
-   },
-   "sha256": "7c1342b86144e9e9d53d0d9810649e14c055b3d68d5bfac4f1584ea03f371df9"
-  },
-  {
-   "bytes": 7489,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_register_control_plane.py",
-   "scan": {
-    "classes": [
-     "credential_assignment",
-     "spiffe_agent"
-    ],
-    "redactions": 2,
-    "result": "REVIEW"
-   },
-   "sha256": "0825731c9d219b3a071dd42ab8d31398449e3d0a3b55d8171f36eae96c6acce6"
-  },
-  {
-   "bytes": 9902,
-   "execution_commit": "f5ec2e48632266e7b799bbed702be464b8e39272",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_registration.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "9b8ceda68a652448b6743d0a0ccd3839d50701758625a27892f3d527dfbe4059"
-  },
-  {
-   "bytes": 28988,
-   "execution_commit": "7d7857f97c82fe93be10adc2a7bf557f1994be72",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0017.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "6913baad86e9ee935f70990c0327f0379ef871ff7febc082330d524919e4b9b6"
-  },
-  {
-   "bytes": 331511,
-   "execution_commit": "da223b276224622c80c75aa7bf88894c34ca2ec8",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 146,
-     "path": "ocor-dev-0051-repair1/campaign/mutation_probe.py",
-     "sha256": "76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce"
-    },
-    {
-     "inventory_line": 151,
-     "path": "ocor-dev-0056/repair1/mutation_probe.py",
-     "sha256": "6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e"
-    },
-    {
-     "inventory_line": 152,
-     "path": "ocor-dev-0058/repair2/mutation_probe.py",
-     "sha256": "a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9"
-    },
-    {
-     "inventory_line": 153,
-     "path": "ocor-dev-0059/repair1/mutation_probe.py",
-     "sha256": "0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee"
-    },
-    {
-     "inventory_line": 154,
-     "path": "ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py",
-     "sha256": "a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9"
-    },
-    {
-     "inventory_line": 174,
-     "path": "repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py",
-     "sha256": "8e7181f15726636732a96a14933a6f20cb3d092f74a4e8a8027493fc14ae56df"
-    },
-    {
-     "inventory_line": 175,
-     "path": "repair0049c8/red_probe.py",
-     "sha256": "fe9353cdfc0ebbb5fd89a3a42c92fcabe9fc0ad0880dab7eff5b6b569b6c5d82"
-    },
-    {
-     "inventory_line": 177,
-     "path": "rvw03-audit-20261012/probe.py",
-     "sha256": "350797f5344adf50a23f61c93dc7cace9374a8c66283f9e6797c2571c15593ec"
-    },
-    {
-     "inventory_line": 280,
-     "path": "rem-0060/iter6/coherence_scan.py",
-     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
-    },
-    {
-     "inventory_line": 284,
-     "path": "rem-0063/cycle10-contract-final/scan_roles.py",
-     "sha256": "0cd2211dab63b4a1b6b51184e7eac9877a1c2debc886957b16f035a039b0cada"
-    },
-    {
-     "inventory_line": 285,
-     "path": "rem-0063/cycle10-phase-a-review2/scan_roles.py",
-     "sha256": "75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320"
-    },
-    {
-     "inventory_line": 286,
-     "path": "rem-0063/cycle11/role_scan_cycle11.py",
-     "sha256": "81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119"
-    },
-    {
-     "inventory_line": 287,
-     "path": "rem-0063/cycle12/role_scan_cycle12.py",
-     "sha256": "fe35ddddbf5ce27a174e2958281c356edaaf6eed2e74ab5670fb406cea184ae1"
-    },
-    {
-     "inventory_line": 288,
-     "path": "rem-0063/cycle12/role_scan_cycle12_review.py",
-     "sha256": "da00cc69e6c8bb8abd4558392267a0d59e7eac1d14a99328cb856e9a825c8db5"
-    },
-    {
-     "inventory_line": 289,
-     "path": "rem-0063/cycle12/role_scan_cycle12c.py",
-     "sha256": "6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041"
-    },
-    {
-     "inventory_line": 291,
-     "path": "rem-0063/cycle13-review-fix-20261120/role-scan.py",
-     "sha256": "d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba"
-    },
-    {
-     "inventory_line": 293,
-     "path": "rem-0063/cycle9/role_scan_cycle9.py",
-     "sha256": "ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d"
-    },
-    {
-     "inventory_line": 294,
-     "path": "rem-0063/cycle9/role_scan_cycle9_repair.py",
-     "sha256": "6edcc5e6786e397fd0a1755a34d2265a06a0db734cbf411475d8a579923ba93f"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0019.py",
-   "scan": {
-    "classes": [
-     "credential_assignment",
-     "email"
-    ],
-    "redactions": 14,
-    "result": "REVIEW"
-   },
-   "sha256": "09085b582ae649774089aaac708e7630e4dc5eda0d85cd7a204024fa12f68ead"
-  },
-  {
-   "bytes": 16027,
-   "execution_commit": "b65016324423e816b5354b3aeb059a9eeb0137eb",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0046.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "011834d80d74bf36a8feeb77ebb69342c76a28a77d4357ed003e2caba3a79301"
-  },
-  {
-   "bytes": 4206,
-   "execution_commit": "b60b11c267a4cfd9ab8c94cf156c2527a9b5fa0d",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0053.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "1825305355bd81b4dcd01e4f46aaa6a0677fbb56fa389dc256acbaff64bdae74"
-  },
-  {
-   "bytes": 7547,
-   "execution_commit": "123c194df9ccf4cbe878ae3adcb62114f92bfe11",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0054.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "f88d8d2ce153caa84b18861af2b06f237e23db869c1f9baf20e277c3434c7108"
-  },
-  {
-   "bytes": 11585,
-   "execution_commit": "ffb79c6a59a4b52a2feabd5baadfce41a7b67464",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 162,
-     "path": "rem-0056/iter2/ratelimit.py",
-     "sha256": "873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0056.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "e5a94ff4d90ec2aa70650807148b0194348b50bc4a65e808eedcb9addb7b55c2"
-  },
-  {
-   "bytes": 18758,
-   "execution_commit": "e1362d787ad8c640ac40b730ab2785f8b6fd3663",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0059.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "7c5d7066e9ba1383253a4123dcd3c943e48b56eac5bbc30daae589e6e90f39e1"
-  },
-  {
-   "bytes": 54226,
-   "execution_commit": "985f7b63e8d8205398328e7df114946b4e1fc17c",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 279,
-     "path": "rem-0060/iter6/cell_scan.py",
-     "sha256": "9cc2f9a5565016f830ec2a0ad5298b70701ec40c8d09e1b4489ea0979b235eb6"
-    },
-    {
-     "inventory_line": 280,
-     "path": "rem-0060/iter6/coherence_scan.py",
-     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0060.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "95f6b9589b7220aa5029074f00d561780e772c2de6ca5cb156347862f77c495c"
-  },
-  {
-   "bytes": 29622,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 281,
-     "path": "rem-0062/allowlist_precheck.py",
-     "sha256": "9b9fbf088291742c387d02b8eb7965d5c5fece1afd14b4bbf127115aa3d2f117"
-    },
-    {
-     "inventory_line": 282,
-     "path": "rem-0062/path_inventory.py",
-     "sha256": "ab95dc0fb891189dc8849b2558d69d8f19cb7e614a0618314b2499d005e74f8c"
-    },
-    {
-     "inventory_line": 283,
-     "path": "rem-0062/scan_self_check.py",
-     "sha256": "8b5aa4d11db493a549296409210be83ebe603f765a6cf70e3f7f3ce46ef11a1e"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0062.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "8a15414767b7f3954ea775238103a7d0fca39e8cf3c60e3fa6abe57555247934"
-  },
-  {
-   "bytes": 41427,
-   "execution_commit": "784f51c598de4720324e88fc37264a3b8aff2fdb",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0063.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "aa79ce9ede7070143a4eea01c72a2a5eb303447be9ef63fcb5266d275783a088"
-  },
-  {
-   "bytes": 36535,
-   "execution_commit": "df6a0f8f13d505a87f046479cb5eab3c02a976d6",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 296,
-     "path": "rem-0064/scan_roles.py",
-     "sha256": "d2ea470d0ad4dc791e65604314abc0f81df0cd5cc76a5934f9164ae145a9d885"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0064.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "1a2dc754318112ed5631c30e31deaead9e367b4341acf7f4f806a83146b54709"
-  },
-  {
-   "bytes": 39188,
-   "execution_commit": "a91252c126247a4dd59005cd2ad312b348a8ff47",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 298,
-     "path": "rem-0068-ciclo1/record/scans.py",
-     "sha256": "4f7c9ff7e24c99fc0b2099a6b9ce148a7919f27728102d306591fb6d612f32fd"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0068.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "40b5a0dd9608360a0aa870d3c783faba220bacc713f5054f02e7725075385263"
-  },
-  {
-   "bytes": 12889,
-   "execution_commit": "bc3eb3c778f1e24f68a68ccf22a897ea1281aa7d",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0070.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "3acc97c751482861eb5f30c5417fec4b2a8c3d8aa424141ade09b6e4bd678539"
-  },
-  {
-   "bytes": 7143,
-   "execution_commit": "1e05fd220a68087e26ea590630aab32d3bd3a4f1",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0071.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "85d94993de29d3cb978702ee58fcdba4141e49a442d0019fad5c15d5453b8a79"
-  },
-  {
-   "bytes": 18565,
-   "execution_commit": "d676d69ec1896589e113446f7178c4daec4cf8ad",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_repair7.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "c6f86c1c4ba22e8bc0f45c91bb77adfb394353612f488b0984609332b1380110"
-  },
-  {
-   "bytes": 17546,
-   "execution_commit": "ac2518ded3264006b04c38f2a0d7b4c6e36c861c",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_spire_live_denials.py",
-   "scan": {
-    "classes": [
-     "credential_assignment",
-     "spiffe_agent"
-    ],
-    "redactions": 2,
-    "result": "REVIEW"
-   },
-   "sha256": "462f8229378218a67714f42c4a76e1809e9c1b0aee51cb1fbae6c3e13d212cb0"
-  },
-  {
-   "bytes": 3208,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_strict_json.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "993e2e8690886d7ddd16998fa817dcfd7fd3be082ffcbd0e27ac52f62f3e9474"
-  },
-  {
-   "bytes": 11661,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 310,
-     "path": "ocor-dev-rem-0069/pregate-80a2c854/supply_scan.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 311,
-     "path": "ocor-dev-rem-0069/pregate-eaae5f0/supply_scan.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 312,
-     "path": "rem-0040/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 313,
-     "path": "rem-0041-overlay/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 314,
-     "path": "rem-0041/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 315,
-     "path": "rem-0042/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_supply_chain.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "1876edf1798cc716e0e2815bf72f26e14779d6cc4f37531de3d5653b312186d7"
-  },
-  {
-   "bytes": 13302,
-   "execution_commit": "d541efccc0c13ece8c0fa3952b8913bc86702a04",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 112,
-     "path": "rem-0051/tools/ast_compare.py",
-     "sha256": "7be3019502b14c94d6d742403eec7cf7dcfca63a113afa1cb6dc9abaa2c33b5f"
-    },
-    {
-     "inventory_line": 113,
-     "path": "rem-0053/ast_compare.py",
-     "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
-    },
-    {
-     "inventory_line": 114,
-     "path": "rem-0054/ast_compare.py",
-     "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
-    },
-    {
-     "inventory_line": 116,
-     "path": "rem-0057/ast_compare.py",
-     "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
-    },
-    {
-     "inventory_line": 117,
-     "path": "rem-0058/ast_compare.py",
-     "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
-    },
-    {
-     "inventory_line": 118,
-     "path": "rem-0059/ast_compare.py",
-     "sha256": "1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db"
-    }
-   ],
-   "path": "scripts/evidence_tools/ast_compare.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "f111e75a1220abd5c530bbd101d1a3ec5079a5ff5acb23383a888e4ad5b19ba9"
-  },
-  {
-   "bytes": 50066,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 189,
-     "path": "rem-0049-tools/build_evidence.py",
-     "sha256": "01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654"
-    },
-    {
-     "inventory_line": 190,
-     "path": "rem-0051-r1-tools/build_evidence.py",
-     "sha256": "0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f"
-    },
-    {
-     "inventory_line": 191,
-     "path": "rem-0051-r2-tools/build_evidence.py",
-     "sha256": "8a0d7e684a76600c6157a15126ea3549d4761fbf7ce8e1dc2b728168fb07b782"
-    },
-    {
-     "inventory_line": 192,
-     "path": "rem-0051-tools/build_evidence.py",
-     "sha256": "f7f3750de95a2bd5fd944bb5bf9b07565c19dcc6204cef217a941aef6d5a447a"
-    },
-    {
-     "inventory_line": 193,
-     "path": "rem-0052-tools/build_evidence.py",
-     "sha256": "6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d"
-    },
-    {
-     "inventory_line": 195,
-     "path": "rem-0054-tools/build_evidence.py",
-     "sha256": "a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4"
-    },
-    {
-     "inventory_line": 196,
-     "path": "rem-0054-tools/build_evidence_cycle1.py",
-     "sha256": "5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c"
-    }
-   ],
-   "path": "scripts/evidence_tools/build_0061.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "de19ba9438bf4835bb251471f782a20f494d267633d0407671e79765396cb14d"
-  },
-  {
-   "bytes": 69480,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 134,
-     "path": "rem-0019/check_evidence.py",
-     "sha256": "9058cd149123dc4bb20b6a21b9d8b3edfd6a3ba11dd0194e87d0c613337c6cee"
-    },
-    {
-     "inventory_line": 135,
-     "path": "rem-0020/check_evidence.py",
-     "sha256": "5b7cd9a74f376733b467f1f151ad72dcab04e6203793b4c3ebb1a39b213e253f"
-    },
-    {
-     "inventory_line": 136,
-     "path": "rem-0021/check_evidence.py",
-     "sha256": "4e9d3eee48e2457b3dbf0bb1170f60574f8209516826d0d2aba33138c930e7e7"
-    },
-    {
-     "inventory_line": 137,
-     "path": "rem-0024-impl/check_evidence.py",
-     "sha256": "e2db035d8598aa11988b7309a1b03f35bd85e95ba2362a0d76428746a3e152c2"
-    },
-    {
-     "inventory_line": 138,
-     "path": "rem-0025/check_evidence.py",
-     "sha256": "306c377ed611124e0f05b2b0ea87e473346c5a02374abe2535007488d519f5ca"
-    },
-    {
-     "inventory_line": 139,
-     "path": "rem-0026/check_evidence.py",
-     "sha256": "8589276d65e76e79ec14bc4651b360aa1dac8096e0c2da2d09c034507ee45417"
-    },
-    {
-     "inventory_line": 140,
-     "path": "rem-0027-r1/check_evidence.py",
-     "sha256": "ae9ce117a66367f0ab52124433c84d7953b1da479654c401b045538be804f15c"
-    },
-    {
-     "inventory_line": 141,
-     "path": "rem-0027/check_evidence.py",
-     "sha256": "990527f98e11ba1eafef417fa47e5cdd0fb3339288a64eeaddc41ec60187f7c8"
-    }
-   ],
-   "path": "scripts/evidence_tools/check_evidence.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 2,
-    "result": "REVIEW"
-   },
-   "sha256": "d6b7371fbbd7e32764ce180d4b177372a1c546d6f9367fd9fd553d14a33264be"
-  },
-  {
-   "bytes": 22644,
-   "execution_commit": "df80782e4983e7b06d34b7f297a22ab5eafab872",
-   "kind": "tool",
-   "origins": [],
-   "path": "scripts/evidence_tools/deposit.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 2,
-    "result": "REVIEW"
-   },
-   "sha256": "20dee9ea81cf5f3b87e2d822f884057841e4df2c7928c214ca5af16c5b9dd74a"
-  },
-  {
-   "bytes": 37879,
-   "execution_commit": "047c6d4a45e3c520c0fa5121a35ac2b8720ab849",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 111,
-     "path": "dr-rem0038-consolidation/equivalence.py",
-     "sha256": "42787c9e020f6bd9624433f47481128bae658cd7dcc48fcb41ce170074a9286c"
-    }
-   ],
-   "path": "scripts/evidence_tools/guard_equivalence.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "d150bd2ff2d8e9137602b1359a8319239aaab3cd0ac263d460caa8770c858be7"
-  },
-  {
-   "bytes": 5752,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 301,
-     "path": "fuseki-identity-20261008/register_control_plane.py",
-     "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
-    },
-    {
-     "inventory_line": 302,
-     "path": "ocor-dev-0050/register_control_plane.py",
-     "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
-    },
-    {
-     "inventory_line": 303,
-     "path": "ocor-dev-0051-repair1/campaign/register_control_plane.py",
-     "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
-    },
-    {
-     "inventory_line": 304,
-     "path": "ocor-dev-0052/register_control_plane.py",
-     "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
-    },
-    {
-     "inventory_line": 305,
-     "path": "ocor-dev-0056/r1q/register_control_plane.py",
-     "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
-    },
-    {
-     "inventory_line": 306,
-     "path": "ocor-dev-0057/campaign/register_control_plane.py",
-     "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
-    },
-    {
-     "inventory_line": 307,
-     "path": "rem-0022/register_control_plane.py",
-     "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
-    },
-    {
-     "inventory_line": 308,
-     "path": "rem0017-realign-20261009/register_control_plane.py",
-     "sha256": "e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968"
-    },
-    {
-     "inventory_line": 309,
-     "path": "rem0022-ci-evidence/register_control_plane.py",
-     "sha256": "f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669"
-    }
-   ],
-   "path": "scripts/evidence_tools/register_control_plane.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "4e4fd3ac225a3a69e89208311d73c9081dd8d512aa892a2eeeac65c542e53c7f"
-  },
-  {
-   "bytes": 8256,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [],
-   "path": "scripts/evidence_tools/registration.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "666988adbe4ac08da51ce010cd97280edc9c364bbaeef1bbc7c1be9d37dd8b3b"
-  },
-  {
-   "bytes": 27448,
-   "execution_commit": "7d7857f97c82fe93be10adc2a7bf557f1994be72",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 166,
-     "path": "rem0017-offline-diagnosis-20261012/analyze_core.py",
-     "sha256": "37b32902aaabfcd24ab4d474cc52c9e6f4d3c67e95da5d2aa273282530d67a80"
-    },
-    {
-     "inventory_line": 167,
-     "path": "rem0017-pin-rebalance-20261015/check_workflow.py",
-     "sha256": "d4e939ac32e43dd22ce77729d527d0b87f65635bb9e5c39a21a3865003cc2f66"
-    },
-    {
-     "inventory_line": 168,
-     "path": "rem0017-realign-20261009/phase2.py",
-     "sha256": "d6e1c84899bc5d5aec38872d6c1bd7fa9f31327cbb554af03e441354cb3e1d29"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0017.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "4b81660f377f988b04f51d2079843f698e70a5c16a007ea129a0c620a24df50a"
-  },
-  {
-   "bytes": 283708,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 146,
-     "path": "ocor-dev-0051-repair1/campaign/mutation_probe.py",
-     "sha256": "76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce"
-    },
-    {
-     "inventory_line": 151,
-     "path": "ocor-dev-0056/repair1/mutation_probe.py",
-     "sha256": "6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e"
-    },
-    {
-     "inventory_line": 152,
-     "path": "ocor-dev-0058/repair2/mutation_probe.py",
-     "sha256": "a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9"
-    },
-    {
-     "inventory_line": 153,
-     "path": "ocor-dev-0059/repair1/mutation_probe.py",
-     "sha256": "0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee"
-    },
-    {
-     "inventory_line": 154,
-     "path": "ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py",
-     "sha256": "a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9"
-    },
-    {
-     "inventory_line": 280,
-     "path": "rem-0060/iter6/coherence_scan.py",
-     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
-    },
-    {
-     "inventory_line": 284,
-     "path": "rem-0063/cycle10-contract-final/scan_roles.py",
-     "sha256": "0cd2211dab63b4a1b6b51184e7eac9877a1c2debc886957b16f035a039b0cada"
-    },
-    {
-     "inventory_line": 285,
-     "path": "rem-0063/cycle10-phase-a-review2/scan_roles.py",
-     "sha256": "75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320"
-    },
-    {
-     "inventory_line": 286,
-     "path": "rem-0063/cycle11/role_scan_cycle11.py",
-     "sha256": "81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119"
-    },
-    {
-     "inventory_line": 287,
-     "path": "rem-0063/cycle12/role_scan_cycle12.py",
-     "sha256": "fe35ddddbf5ce27a174e2958281c356edaaf6eed2e74ab5670fb406cea184ae1"
-    },
-    {
-     "inventory_line": 288,
-     "path": "rem-0063/cycle12/role_scan_cycle12_review.py",
-     "sha256": "da00cc69e6c8bb8abd4558392267a0d59e7eac1d14a99328cb856e9a825c8db5"
-    },
-    {
-     "inventory_line": 289,
-     "path": "rem-0063/cycle12/role_scan_cycle12c.py",
-     "sha256": "6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041"
-    },
-    {
-     "inventory_line": 291,
-     "path": "rem-0063/cycle13-review-fix-20261120/role-scan.py",
-     "sha256": "d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba"
-    },
-    {
-     "inventory_line": 293,
-     "path": "rem-0063/cycle9/role_scan_cycle9.py",
-     "sha256": "ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d"
-    },
-    {
-     "inventory_line": 294,
-     "path": "rem-0063/cycle9/role_scan_cycle9_repair.py",
-     "sha256": "6edcc5e6786e397fd0a1755a34d2265a06a0db734cbf411475d8a579923ba93f"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0019.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 7,
-    "result": "REVIEW"
-   },
-   "sha256": "90f25312276661c262d65ab40a9bc313a7a9c2eda2d4331cc022cde8d4a38cea"
-  },
-  {
-   "bytes": 15527,
-   "execution_commit": "ccf1447c651d73f1285fff54236717a72dc91f42",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 276,
-     "path": "rem-0046/build_reverse_index.py",
-     "sha256": "743d76a504972665e270a7f2d0788e80ab8364a7afec1e272daf58be72756a1b"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0046.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "9df10223ec767299976449b9182727e07468cce101167c66dc3f08a27b493d47"
-  },
-  {
-   "bytes": 2596,
-   "execution_commit": "b60b11c267a4cfd9ab8c94cf156c2527a9b5fa0d",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 111,
-     "path": "dr-rem0038-consolidation/equivalence.py",
-     "sha256": "42787c9e020f6bd9624433f47481128bae658cd7dcc48fcb41ce170074a9286c"
-    },
-    {
-     "inventory_line": 235,
-     "path": "rem-0053/redgreen.sh",
-     "sha256": "4ddb07588bed24ca297d03491fbe2e1c9bed17a241d6c96ab85986cae8c6aae8"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0053.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "19b467734bb26126ce7e12612d56e703f283718cc4901369e7c85d62f7ad6121"
-  },
-  {
-   "bytes": 8726,
-   "execution_commit": "123c194df9ccf4cbe878ae3adcb62114f92bfe11",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 115,
-     "path": "rem-0054/iter3/ast_rename_compare.py",
-     "sha256": "d6febcf2680d6cf0f59f819e3cda2515c1519a95f8feb5fed04c3e70f99823fd"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0054.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "6f26caaa2b2481d95031cbbbeceb450266f655aa7547c775968ee6fcb75a9225"
-  },
-  {
-   "bytes": 10562,
-   "execution_commit": "ffb79c6a59a4b52a2feabd5baadfce41a7b67464",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 161,
-     "path": "rem-0056/iter2/memsample.sh",
-     "sha256": "3ce411df9bd9984be5a759ae8e2676a019de28ef10001bfdff60feb807f994a3"
-    },
-    {
-     "inventory_line": 162,
-     "path": "rem-0056/iter2/ratelimit.py",
-     "sha256": "873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0056.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 2,
-    "result": "REVIEW"
-   },
-   "sha256": "6b3413b9b4c30b24762d066e4c7dc7db26987ca04a7c80386673ac73b1e43b32"
-  },
-  {
-   "bytes": 9025,
-   "execution_commit": "e1362d787ad8c640ac40b730ab2785f8b6fd3663",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 277,
-     "path": "rem-0059/iter9/cell_scan.py",
-     "sha256": "b01b28f56d17bcbd2a1a302c88f27156495bc5cd0939b7817630dc680cc6ce8d"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0059.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "1938d2131bafbe519757f379d34b3931fbeb4833ece5390ad3380276e719e258"
-  },
-  {
-   "bytes": 27020,
-   "execution_commit": "985f7b63e8d8205398328e7df114946b4e1fc17c",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 278,
-     "path": "rem-0060/iter2/registry_check.py",
-     "sha256": "66d9a300c91241acdf38dd0352ba232156b135fed15903c56ef91061476831af"
-    },
-    {
-     "inventory_line": 279,
-     "path": "rem-0060/iter6/cell_scan.py",
-     "sha256": "9cc2f9a5565016f830ec2a0ad5298b70701ec40c8d09e1b4489ea0979b235eb6"
-    },
-    {
-     "inventory_line": 280,
-     "path": "rem-0060/iter6/coherence_scan.py",
-     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0060.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 1,
-    "result": "REVIEW"
-   },
-   "sha256": "25105f9166a522155651b74472bfb7b12cb8ec802833e240842d8e3dce49f9bc"
-  },
-  {
-   "bytes": 15663,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 281,
-     "path": "rem-0062/allowlist_precheck.py",
-     "sha256": "9b9fbf088291742c387d02b8eb7965d5c5fece1afd14b4bbf127115aa3d2f117"
-    },
-    {
-     "inventory_line": 282,
-     "path": "rem-0062/path_inventory.py",
-     "sha256": "ab95dc0fb891189dc8849b2558d69d8f19cb7e614a0618314b2499d005e74f8c"
-    },
-    {
-     "inventory_line": 283,
-     "path": "rem-0062/scan_self_check.py",
-     "sha256": "8b5aa4d11db493a549296409210be83ebe603f765a6cf70e3f7f3ce46ef11a1e"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0062.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "51e68cf8cefb915e376e31810ee73edeb33b49142e048770ef35e1878d191df3"
-  },
-  {
-   "bytes": 22932,
-   "execution_commit": "784f51c598de4720324e88fc37264a3b8aff2fdb",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 290,
-     "path": "rem-0063/cycle13-review-fix-20261120/registry-check.py",
-     "sha256": "7d5a5aa333740523a5d55557012b247139fc512d7fa40536c4e0e6e473913762"
-    },
-    {
-     "inventory_line": 292,
-     "path": "rem-0063/cycle9/cell_scan_cycle9.py",
-     "sha256": "8117a7e1a599ed05bb5cc3e04bd2746afcde9644bf78130f59b408da282ea305"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0063.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "93b9a0cd8d909d9ffcbc018d5e012ac1bf8ddd7acdfe67c7f12e68c1ddd1be5c"
-  },
-  {
-   "bytes": 21813,
-   "execution_commit": "df6a0f8f13d505a87f046479cb5eab3c02a976d6",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 295,
-     "path": "rem-0064/path_inventory.py",
-     "sha256": "ad6c0bc4fca5366fe01ca93755e1eb5dc43c200af4133b4459a18b2533dcfac7"
-    },
-    {
-     "inventory_line": 296,
-     "path": "rem-0064/scan_roles.py",
-     "sha256": "d2ea470d0ad4dc791e65604314abc0f81df0cd5cc76a5934f9164ae145a9d885"
-    },
-    {
-     "inventory_line": 297,
-     "path": "rem-0064/scan_self_check.py",
-     "sha256": "750b816fe226e74c5cd4e7c624c6d12ab9d231226094dbe5ea6a2334e06baac3"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0064.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "5f8137c52a6ace3fa63bd997b4f9374b9c02e7c412e2bee4972196fd7471d44d"
-  },
-  {
-   "bytes": 55424,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 197,
-     "path": "rem-0068-ciclo2/record_cycle2.py",
-     "sha256": "b0a71d3e95b2d5bef0d3513b6e97df8f35679a00c8874ddda7c4b2bf2bd85657"
-    },
-    {
-     "inventory_line": 298,
-     "path": "rem-0068-ciclo1/record/scans.py",
-     "sha256": "4f7c9ff7e24c99fc0b2099a6b9ce148a7919f27728102d306591fb6d612f32fd"
-    },
-    {
-     "inventory_line": 299,
-     "path": "rem-0068-ciclo2/scans3.py",
-     "sha256": "aac05fac8ac283c42791491d7d82c31973d194f9d4c014bb0884bfb070437e40"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0068.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 5,
-    "result": "REVIEW"
-   },
-   "sha256": "ff23923955e245ef833767954f8aa717b5c8402b23eb3a27e104901a6c1e049e"
-  },
-  {
-   "bytes": 17583,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 300,
-     "path": "rem-0070/prereview-20261212/scan.py",
-     "sha256": "a23565c8f38644127ba61c6685edb0fad2638ae96082b4fd7a42b8c70fbe1f2f"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0070.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "ace0538a5d0b86c42268a364c9be81fd1095215171a089df6fd08232c6726eb3"
-  },
-  {
-   "bytes": 4945,
-   "execution_commit": "1e05fd220a68087e26ea590630aab32d3bd3a4f1",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 198,
-     "path": "rem-0071/cycle0-disposition/seal.py",
-     "sha256": "5f58e547971b91605dc34c01567aefa1c49853f0b3a20864dc3656e5697292ce"
-    }
-   ],
-   "path": "scripts/evidence_tools/rem0071.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "708e9727533abd9396d8fabf9ea25da4c42ee481a2b0768e81ec2cd4e3d433be"
-  },
-  {
-   "bytes": 17956,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 176,
-     "path": "repair7/check_candidate.py",
-     "sha256": "31b1e037d7884d34439af07c9375cecb8a2bbc9d8f15594a8962a0d3495fef47"
-    }
-   ],
-   "path": "scripts/evidence_tools/repair7.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "d996102d1df1ca135d8b255f968f12f35ccfcb6ef95ab656523d13427518489c"
-  },
-  {
-   "bytes": 19634,
-   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
-   "kind": "tool",
-   "origins": [
-    {
-     "inventory_line": 310,
-     "path": "ocor-dev-rem-0069/pregate-80a2c854/supply_scan.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 311,
-     "path": "ocor-dev-rem-0069/pregate-eaae5f0/supply_scan.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 312,
-     "path": "rem-0040/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 313,
-     "path": "rem-0041-overlay/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 314,
-     "path": "rem-0041/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 315,
-     "path": "rem-0042/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    }
-   ],
-   "path": "scripts/evidence_tools/supply_chain.py",
-   "scan": {
-    "classes": [
-     "credential_assignment"
-    ],
-    "redactions": 3,
-    "result": "REVIEW"
-   },
-   "sha256": "b401e0bfb0c2b11e08f24cc473b4be22f4c95790831bbff8e9bf4551ed378886"
-  }
- ],
- "index_id": "REM-0075-FINAL-FINGERPRINTS",
- "measurement": "execution_commit = git log -1 --format=%H -- PATH; sha256 = git show COMMIT:PATH | sha256sum",
- "origin_measurement": "origins = inventory rows cited by the module docstring, embedded source digests, or the README section named in origin_note",
- "scan": "DEPOSITI-REDATTI (2026-12-17) point 2: private key headers, credential assignments, non-noreply emails, home paths, private IPv4 addresses, workstation hostname; values are never reproduced"
+  ],
+  "index_id": "REM-0075-FINAL-FINGERPRINTS",
+  "measurement": "execution_commit = git log -1 --format=%H -- PATH; sha256 = git show COMMIT:PATH | sha256sum",
+  "origin_measurement": "origins = inventory rows cited by the module docstring, embedded source digests, or the README section named in origin_note",
+  "scan": "DEPOSITI-REDATTI (2026-12-17) point 2: private key headers, credential assignments, non-noreply emails, home paths, private IPv4 addresses, workstation hostname; values are never reproduced"
 }
 ```
+
 <!-- /rem0075-fingerprint-index -->
 
 ## Riparazione 1, ripresa (2026-12-18) — letture JSON rigorose e strumenti del record
