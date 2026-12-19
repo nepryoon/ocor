@@ -11885,8 +11885,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 {
  "files": [
   {
-   "bytes": 54081,
-   "execution_commit": "48da39719f29777c31252c15661de8e7446008e7",
+   "bytes": 56099,
+   "execution_commit": "7e14727bb68e4fb8c8d487fe8b1f72f95a25bbad",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/rem0075_record_tools.py",
@@ -11897,7 +11897,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 4,
     "result": "REVIEW"
    },
-   "sha256": "c3b272f8f398eb4ea1e056e97c39551c196dc0f4cec93366fe2657113faa38a2"
+   "sha256": "dce0967e01c82e6bc6526d4986409f5fefbefcf14d7a1737460c24373b8b2be5"
   },
   {
    "bytes": 6166,
@@ -12004,8 +12004,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "0643f7e9f8b11c5b2af6a7fc31bbdff711a0633bcff3558111f8dc4ae49feb32"
   },
   {
-   "bytes": 36083,
-   "execution_commit": "48da39719f29777c31252c15661de8e7446008e7",
+   "bytes": 37833,
+   "execution_commit": "7e14727bb68e4fb8c8d487fe8b1f72f95a25bbad",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/test_rem0075_record_tools.py",
@@ -12016,7 +12016,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 2,
     "result": "REVIEW"
    },
-   "sha256": "7199745bfb1d968d8de961eb51f3e720a15fe281b95eba6556d00fa18c4af8b4"
+   "sha256": "99c6618e7c8a847c57fad7233b588cccb5a02c674d6b3eddab2d64dfe163e479"
   },
   {
    "bytes": 7489,
