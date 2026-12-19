@@ -46,21 +46,38 @@ ammesse solo voci puntuali per i percorsi prodotti. Il validatore
 assesta i suoi due file di piano. Il resto del change set richiede
 i propri RED prima delle modifiche.
 
-Inventario su origin/main con `select_current_heads(Store(Path.cwd(),
-"origin/main"))` e intersezione dei percorsi con le chiavi di `inputs`.
-75 teste ammesse, 980 ingressi senza deriva. Nessun pin per la prima
-iterazione. Nel perimetro complessivo solo i due file seguenti hanno
-pin nelle 75 teste. La riqualifica è di sola regressione con supersession,
+Inventario rimisurato all'head `5d1e169b` dopo l'allineamento a
+`origin/main` (`0cb06409`), con `discover_records` e `select_most_recent`
+di `scripts/validate_evidence_input_drift.py` e intersezione dei percorsi
+con le chiavi di `inputs`: 75 teste ammesse, 1721 ingressi controllati,
+19 ingressi divergenti in 10 task, 4 file distinti (`AGENTS.md`,
+`ocor-runtime/AGENTS.md`, `ocor-runtime/tests/tasks/test_ocor_dev_0001.py`,
+`pyproject.toml`). La riqualifica è di sola regressione con supersession,
 misura A1 e depositi B2. Rimisurare prima di ogni intervento.
 
-| Testa corrente alla base | File |
-| --- | --- |
-| `OCOR-DEV-0004-requalified-rem0072-f3bde98b8fe4` | `ocor-runtime/AGENTS.md`, `pyproject.toml` |
-| `OCOR-DEV-0005-requalified-evidence-inputs-a1-c3d0bd1f7deb` | `ocor-runtime/AGENTS.md` |
-| `OCOR-DEV-0031-requalified-rem0063-partition-alignment-b11b5ad919bc` | `ocor-runtime/AGENTS.md` |
-| `OCOR-DEV-0049-requalified-rem0071-786baeec93df` | `ocor-runtime/AGENTS.md`, `pyproject.toml` |
-| `OCOR-DEV-0050-requalified-evidence-inputs-a1-c3d0bd1f7deb` | `ocor-runtime/AGENTS.md` |
-| `OCOR-DEV-0082-requalified-evidence-inputs-a1-c3d0bd1f7deb` | `ocor-runtime/AGENTS.md` |
+| Testa corrente da supersedere | Task | File divergenti |
+| --- | --- | --- |
+| `OCOR-DEV-0003-requalified-rem0076-c2de6863d90f` | `OCOR-DEV-0003` | `ocor-runtime/AGENTS.md`, `test_ocor_dev_0001.py`, `pyproject.toml` |
+| `OCOR-DEV-0004-requalified-rem0073-3227399c5404` | `OCOR-DEV-0004` | `ocor-runtime/AGENTS.md`, `test_ocor_dev_0001.py`, `pyproject.toml` |
+| `OCOR-DEV-0005-requalified-rem0076-c2de6863d90f` | `OCOR-DEV-0005` | `ocor-runtime/AGENTS.md`, `test_ocor_dev_0001.py`, `pyproject.toml` |
+| `OCOR-DEV-0031-requalified-rem0063-partition-alignment-b11b5ad919bc` | `OCOR-DEV-0031` | `ocor-runtime/AGENTS.md` |
+| `OCOR-DEV-0049-requalified-rem0073-f2eb177cb05c` | `OCOR-DEV-0049` | `ocor-runtime/AGENTS.md`, `test_ocor_dev_0001.py`, `pyproject.toml` |
+| `OCOR-DEV-0050-requalified-rem0073-3227399c5404` | `OCOR-DEV-0050` | `ocor-runtime/AGENTS.md`, `test_ocor_dev_0001.py`, `pyproject.toml` |
+| `OCOR-DEV-0073-requalified-rem0067-8a2f3a35811a` | `OCOR-DEV-0073` | `pyproject.toml` |
+| `OCOR-DEV-0075-requalified-rem0076-c2de6863d90f` | `OCOR-DEV-0075` | `AGENTS.md`, `pyproject.toml` |
+| `OCOR-DEV-0079-requalified-rem0073-3227399c5404` | `OCOR-DEV-0079` | `ocor-runtime/AGENTS.md`, `test_ocor_dev_0001.py`, `pyproject.toml` |
+| `OCOR-DEV-0082-requalified-rem0073-3227399c5404` | `OCOR-DEV-0082` | `ocor-runtime/AGENTS.md`, `test_ocor_dev_0001.py`, `pyproject.toml` |
+
+Le riqualifiche sono la prossima unità di lavoro: record nuovi che
+nominano in `supersedes` la testa della tabella, comandi del record
+corrente rieseguiti sullo stack, traccia A1 accanto al record e voci nuove
+nei manifest. All'head `5d1e169b` il validatore del piano è `PASS`
+(37 PASS, 2 NOT_EXECUTED) e `scripts/validate_rccad.py` è
+`PASS_LOCAL_PRECHECK`; il gate di deriva resta `FAIL` finché le
+riqualifiche non sono depositate. Il vincolo A1 della decisione
+`OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY` è attuato: per i sedici
+requisiti della tabella il task implementativo viene dal CSV, e il
+backlog rigenerato in processo è committato.
 
 Il confronto distinto di `discover_records` e `select_most_recent`
 copre 87 gruppi. Fra quelli esterni alle 75 teste, REM-0018, 0022, 0023,
