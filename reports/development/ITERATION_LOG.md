@@ -22583,3 +22583,21 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - Richiesta di verifica OCOR-DEV-REM-0074-5499acec8721-3 scritta per l'HEAD 5499acec872176f6c61e15ef6b417392b98117c7; il verifier e' assegnato dal
   loop. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production
   NO-GO.
+
+
+## 2026-12-19T08:35:00Z - REM-0075: sigillo del GO e integrazione
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075: verdetto OCOR-DEV-REM-0075-992b900be579-2 GO_FOR_EVIDENCE_SEAL sull'HEAD 992b900be579caa29ece920878825f55172a1ee6
+  (verifier OpenCode opencode-go/beam-contributor; OpenCode non dichiara il fornitore del modello,
+  indipendenza presunta dal nome del modello, VERIFIER-GRATUITI 2026-12-18). Sigillo nel record
+  all'HEAD f98ccb7f62a9cfb2724f5e610a240dce65321e1e; PR #1063 integrata con merge 0bae734ce03bccc5d242ddf1c55f4df8c6138aca il 2026-12-19T08:31:52Z,
+  13 check obbligatori verdi sull'HEAD esatto.
+- Implementatori del task: Codex gpt-6.3-astra (OpenAI) iterazioni 1-14; OpenCode
+  subq-savant-1.4-free (Subquadratic) iterazioni 15-16, cicli di riparazione 1-2 e sigillo.
+- CI: la prima coppia di run sull'HEAD f98ccb7f62a9cfb2724f5e610a240dce65321e1e e' fallita per causa infrastrutturale (Docker Hub:
+  502 Bad Gateway nel pull di python:3.11; errore di pull anche nella parte rccad 3/11), non per
+  asserzioni; un solo nuovo tentativo, eseguito riaprendo la PR sullo stesso HEAD (il token non
+  consente il rerun dei job), con 13 check obbligatori verdi.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
