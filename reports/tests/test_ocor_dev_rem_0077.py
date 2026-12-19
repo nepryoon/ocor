@@ -146,7 +146,7 @@ def test_csv_assignments_bind_the_sixteen_generated_tasks() -> None:
         assert holders == [owners[rid]], rid
 
 
-@pytest.mark.parametrize("fault", ["absent", "duplicate", "unknown"])
+@pytest.mark.parametrize("fault", ["absent", "duplicate", "unknown", "malformed"])
 def test_generation_rejects_bad_csv_assignments(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     generator = runpy.run_path(str(ROOT / "scripts/build_ocor_development_plan.py"))
     build = generator["build_tasks"]
@@ -158,6 +158,8 @@ def test_generation_rejects_bad_csv_assignments(tmp_path: Path, monkeypatch: pyt
         rows.append(dict(row))
     elif fault == "absent":
         rows.remove(row)
+    elif fault == "malformed":
+        row["implementation_task"] = "OCOR-DEV-XX"
     else:
         row["implementation_task"] = "OCOR-DEV-9999"
     with (tmp_path / "OCOR_TRACEABILITY_PLAN.csv").open("w", encoding="utf-8", newline="") as stream:

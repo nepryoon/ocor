@@ -1,0 +1,146 @@
+{
+  "change_set": {
+    "branch": "governed/ocor-dev-rem-0077-g7-criteria-matrix",
+    "decision": "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY (2026-12-13) A1; OCOR-DEV-REM-0077-RUNNER-PROTECTION (2026-12-13) option 1; MATRIX-ERRATUM-NCP-U14 (2026-11-07); NCP-UNBINDABLE-REQUALIFICATIONS (2026-11-02); REM-0046-REGRESSION-REQUALIFICATION-RECORDS (2026-10-30); EVIDENCE-INPUTS-AND-RETENTION (2026-12-02) A1; NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 7",
+    "id": "OCOR-DEV-REM-0077",
+    "remediation_record": "reports/assurance/OCOR-DEV-REM-0077-RCCAD/OCOR-DEV-REM-0077.json",
+    "repair_cycle": 0
+  },
+  "claims": {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO-GO",
+    "Verified": 0,
+    "runtime_conformance": "NOT_ESTABLISHED"
+  },
+  "commands": [
+    {
+      "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o /home/luca/.ocor-codex/rem-0077/OCOR-DEV-0073/cmd0.strace python3 scripts/verify_external_services.py --manifest-only",
+      "cwd": ".",
+      "duration_seconds": 0.074,
+      "exit_code": 0,
+      "head_sha": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+      "label": "service manifest",
+      "raw_sha256": "61172fa53106caa525120ab042043743f61c5512eb8e7f3935caf4a8ccae3df6",
+      "result": null,
+      "status": "PASS"
+    },
+    {
+      "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o /home/luca/.ocor-codex/rem-0077/OCOR-DEV-0073/cmd1.strace python3 scripts/verify_external_services.py --execute --typed",
+      "cwd": ".",
+      "duration_seconds": 3.531,
+      "exit_code": 0,
+      "head_sha": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+      "label": "typed services",
+      "raw_sha256": "61172fa53106caa525120ab042043743f61c5512eb8e7f3935caf4a8ccae3df6",
+      "result": null,
+      "status": "PASS"
+    }
+  ],
+  "commit": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+  "commit_role": "measured regression execution HEAD",
+  "created_at": "2026-12-19T21:16:17.750746+00:00",
+  "drifted_inputs": [],
+  "environment": {
+    "branch": "governed/ocor-dev-rem-0077-g7-criteria-matrix",
+    "host": {
+      "cpu": "Intel Core Ultra 9 275HX",
+      "logical_cpus": 24,
+      "usable_ram_mib": 62694
+    },
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "pull_budget": {
+      "probe_utc_and_remaining": "2026-12-19T21:16:13+00:00 100;w=3600;w=100;w=3600",
+      "wait_seconds": 0
+    },
+    "python": "3.12.11",
+    "python_packages_lock": "ocor-runtime/uv.lock",
+    "toolchain_lock": "infra/toolchain.lock.json"
+  },
+  "input_measurement": {
+    "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" python3 scripts/verify_external_services.py --manifest-only ; python3 scripts/verify_external_services.py --execute --typed",
+    "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), A1",
+    "environment": {
+      "PYTEST_ADDOPTS": "-p no:cacheprovider --junitxml=$JUNIT",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "UV_NO_SYNC": "1",
+      "UV_OFFLINE": "1",
+      "UV_PROJECT_ENVIRONMENT": "$PWD/ocor-runtime/.venv"
+    },
+    "execution_commit": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+    "exit_code": 0,
+    "operation_counts": {
+      "EXEC": 0,
+      "LIST": 7,
+      "OPEN": 12,
+      "STAT": 10
+    },
+    "reduction": "Join unfinished and resumed calls per PID and syscall. Resolve successful descriptor or cwd relative paths. Sort and deduplicate OPEN, STAT and EXEC for tracked files and LIST for tracked directories. Hash the union of files at the execution commit. Python bytecode caches are untracked. Source metadata accesses count as STAT.",
+    "static_absent_from_dynamic": [],
+    "static_import_files": [
+      "scripts/ocor_bootstrap_lib.py",
+      "scripts/verify_external_services.py"
+    ],
+    "trace_path": "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0077.trace",
+    "trace_sha256": "22495f4ebc68c89393639c451998a3b159c78300acd1c75396b8821676f49d33",
+    "tracked_file_count": 14
+  },
+  "inputs": {
+    "deploy/bootstrap/compose.yaml": "010705eaa3a87886a1aebaa5b0bd10480bcc3559b4f876284b141cd0ab8a2ebc",
+    "deploy/bootstrap/services/openbao/qualify.py": "11ad5fb329753c5b3dac3ae91f1aa338c9cbf3a40b77ade9d3e263bcc0e6ae6e",
+    "deploy/bootstrap/services/policy-identity/qualify_security_services.py": "ddb81b964ad299dda444b8befd8f09cd729b1e461928fe86119e0a8231f66fe0",
+    "deploy/bootstrap/services/seaweedfs/qualify.py": "d1aef7dae2f78d5862ee1845de38f3ab69d0da0ac86c6635dd018559add3a036",
+    "deploy/bootstrap/services/spire/qualify.py": "8ae9fe476c4154ace9efecb9aa82ccb5aa6c227ebf5af62984e1231d0a0db64b",
+    "deploy/bootstrap/services/temporal/qualify.py": "74caf844160bede6c6d76a29dcd8d629b9e12968d8ff3c9b49e0eadeba1ba9a6",
+    "deploy/bootstrap/services/typedb/qualify.py": "680ef0e41554fb7928ef468ae4d757639e9de1fd8a578412699b5cd8926aa1eb",
+    "deploy/bootstrap/spire/agent.conf": "cdfc88d1cdd4dccb3dbee4816c850c6acbd2ae20f80542dc10e7375bbea46ed7",
+    "deploy/bootstrap/spire/server.conf": "345e86922a6f7b24960809d8445b49cab37348ff34b90002edc4e4eb3f5f49f8",
+    "infra/fuseki/Dockerfile": "8704d0e891f232c5f85a2b2cd59ccf3ee14905aeb4862452c92088f816051026",
+    "infra/services.lock.json": "4d5c6d8a78f712ad25ae3993eacda607f1076198fd49e20158d66333934f8c51",
+    "infra/toolchain.lock.json": "452f08187674b3c1dfcd8b6f3410bc1f152f32abd58f520d3f4ccd09c3ef2931",
+    "scripts/ocor_bootstrap_lib.py": "a29870e67cac33d3d574b923293a558dd9490e1598ee87e743c9f34cd0bcda48",
+    "scripts/verify_external_services.py": "3a02d8d32b2a3f56214157c82633a9685965d049e1360c1c9187a04efa1a34c1"
+  },
+  "inputs_tree_definition": "git rev-parse <execution_commit>:inputs",
+  "previous_record": {
+    "record_id": "OCOR-DEV-0073-requalified-rem0067-8a2f3a35811a",
+    "record_path": "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json",
+    "record_sha256": "5f203ec0be2b26d550d73d6e5b1c3b66a1b9ce110d3472fbd26ca4243f5d5ea2"
+  },
+  "qualifies_requirements": false,
+  "raw_output_path": "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0077.log",
+  "raw_output_redactions": [],
+  "raw_output_sha256": "61172fa53106caa525120ab042043743f61c5512eb8e7f3935caf4a8ccae3df6",
+  "record_id": "OCOR-DEV-0073-requalified-rem0077-5e3eb1761d85",
+  "repair_cycle": 0,
+  "requalification_kind": "regression",
+  "residual_risks": [
+    "Regression-only requalification after input changes of OCOR-DEV-REM-0077; not runtime conformance, not BA/FGM evidence, never evidence of a requirement."
+  ],
+  "result": "PASS",
+  "review_scope": "regression-only: proves the task's commands pass at the REM-0077 code head after its input changes; not a re-assessment of its conformance",
+  "roles": {
+    "implementers": [
+      {
+        "agent": "OpenCode",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "subq-savant-1.4-free",
+        "provider": "Subquadratic",
+        "role": "principal implementer",
+        "scope": "REM-0077 requalifications of the drifted tasks."
+      }
+    ],
+    "verifier_excluded_providers": [
+      "Subquadratic"
+    ],
+    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  "rollback_procedure_verified": "Mechanical review: revert the REM-0077 requalification commit; the previous record of each task becomes the most recent again once this record is removed with the revert. No data migration, no sealed-history rewrite.",
+  "schema_version": "1.0",
+  "status": "CANDIDATE",
+  "supersedes": "OCOR-DEV-0073-requalified-rem0067-8a2f3a35811a",
+  "supersession_scope": "Regression only after AGENTS.md, ocor-runtime/AGENTS.md, ocor-runtime/tests/tasks/test_ocor_dev_0001.py and pyproject.toml changed in REM-0077. No requirement credit.",
+  "task_id": "OCOR-DEV-0073",
+  "tests_unchanged_from_base": true
+}

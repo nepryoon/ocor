@@ -1,0 +1,284 @@
+{
+  "artifact_digests": {
+    "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/g7-planning.json": "552356a878dbc910e2c6ac7cce8431c0bb36e48997b85be1ba5780cd96d689da",
+    "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/guidance-and-mypy.json": "4e5984d7b04ad1abcb49ce5f37d7fa5328faf4ce0d188d4e9bc4d9dbecce6e74",
+    "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/matrix-red.json": "4d7c87cb9e5c579afcb802108170b78a023856ca86de1e1fc7ee81d8b688bbe7",
+    "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/plan-parity.json": "c548b8253c5ce6d25b421e0ec3d23e6d9b78dceac7535935f3068915c9396e8a",
+    "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/precheck.json": "510a05f2a84ad00f943855ec2e1e766c384feff235b4e3c805d125a4ea9e8e5d",
+    "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/precheck.log": "feab2a884f88c7de0a5698ab3c5e6fafb619f9d271d208ebe8d11c5381c4ef0f",
+    "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/satellite-state.json": "9afa269796e66b6d66be7e61db0a30424008cfb1295916e12f7e90cc7bd0a2c8"
+  },
+  "authority": "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY (2026-12-13) option A1; OCOR-DEV-REM-0077-RUNNER-PROTECTION (2026-12-13) option 1; MATRIX-ERRATUM-NCP-U14 (2026-11-07) option 1; FABLE52-PLAN-STATE-DOC-REFRESH (2026-12-10) options A1, B1, C1; G7-REVIEW-AND-CANDIDATE-CRITERIA (2026-11-07); PERCORSO-G6 (2026-12-10)",
+  "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+  "branch": "governed/ocor-dev-rem-0077-g7-criteria-matrix",
+  "commit": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+  "commit_role": "code and requalification execution commit; this assurance record is deposited on top of it",
+  "contract": "reports/assurance/OCOR-DEV-REM-0077-RCCAD/README.md",
+  "contract_sha256": "91f7a14ef73db3eea4b687e6bb6bc180d9e268439db67bf6c36989e7299ef0b5",
+  "created_at": "2026-12-19T21:17:38Z",
+  "environment": {
+    "bootstrap": "scripts/bootstrap_development_environment.py --execute from this worktree, then initialize_services.py and load_fixtures.py with --env-file .ocor/bootstrap.env",
+    "cpu": "Intel Core Ultra 9 275HX",
+    "preflight": "PASS: 11 of 11 services READY with typed checks on the host stack; the Fuseki container, killed by the OOM killer during this unit, was restarted from the existing unchanged governed image (id sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1) before the check",
+    "ram_kib": 64199652,
+    "services_check_sha256": "e49d7de927487838e7e07eee77b3592fc454a1561b2bdcbbd435b09129952bc6",
+    "services_ready": 11,
+    "threads": 24,
+    "tools": [
+      "infra/toolchain.lock.json (Python 3.12.11, ruff 0.13.1)",
+      "ocor-runtime/uv.lock",
+      "infra/services.lock.json"
+    ]
+  },
+  "evidence_fence": {
+    "E1": 0,
+    "E2": 0,
+    "PoC": "NO-GO",
+    "Production": "NO-GO",
+    "Verified": 0,
+    "runtime": "NOT_ESTABLISHED"
+  },
+  "evidence_paths_precheck": {
+    "authority": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
+    "head": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+    "note": "Every evidence path this unit adds is an exact entry of extension_paths. The first plan run after the allowlist extension failed only on the new evidence paths; after their admission the validator settles to PASS and two further runs leave the plan files byte-identical.",
+    "output": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+    "report": "plan validator verdict PASS (37 PASS, 2 NOT_EXECUTED) at this head",
+    "status": "PASS"
+  },
+  "execution_commit": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+  "id": "OCOR-DEV-REM-0077",
+  "implementation_commit": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+  "implementers": [
+    {
+      "agent": "Codex CLI",
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "scope": "early iterations: read-only inventory, errata and generator work before the handover"
+    },
+    {
+      "agent": "OpenCode",
+      "model": "subq-savant-1.4-free",
+      "provider": "Subquadratic",
+      "scope": "later iterations: origin/main alignment, CSV binding, pin remeasurement, ten regression-only requalifications"
+    }
+  ],
+  "independent_verification": {
+    "note": "Requested after the campaign.",
+    "status": "PENDING"
+  },
+  "limitations": [
+    "The requalification runs of OCOR-DEV-0073, OCOR-DEV-0075, OCOR-DEV-0079 and OCOR-DEV-0082 re-execute the service manifest check, the typed service check and, where the task has one, its pytest module; the bootstrap step of the older records is not repeated because the stack is already provisioned and its image identity is checked separately (FUSEKI-ETICHETTA-CI).",
+    "The traced run of OCOR-DEV-0049 is a measurement run, not a qualification campaign: its duration is recorded in the record's command entry and may exceed the 45-minute task-suite window.",
+    "docs/development_plan/post_poc/OCOR_POST_POC_BACKLOG.json is regenerated with the governed command of its README (validate_post_poc_plan.py --write) after this unit changed the approved backlog; only the pinned source hashes change. No sealed record has that file among its inputs.",
+    "The two environment skips of the guard aggregate (6078 passed, 2 skipped) are the pinned environment skips already documented; they are not qualifying evidence."
+  ],
+  "nature": "remediation",
+  "normative_refs": [
+    "MATRIX-ERRATUM-NCP-U14 (2026-11-07)",
+    "FABLE52-PLAN-STATE-DOC-REFRESH (2026-12-10)",
+    "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY (2026-12-13)",
+    "OCOR-DEV-REM-0077-RUNNER-PROTECTION (2026-12-13)",
+    "G7-REVIEW-AND-CANDIDATE-CRITERIA (2026-11-07) points 1-4 and 6",
+    "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02) options A1 and B2",
+    "NCP-UNBINDABLE-REQUALIFICATIONS (2026-11-02)",
+    "REM-0046-REGRESSION-REQUALIFICATION-RECORDS (2026-10-30)"
+  ],
+  "pin_inventory": {
+    "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+    "findings": 0,
+    "heads": 75,
+    "intersections": [],
+    "note": "Entry point E1 reports PASS with 75 validated heads at this branch head, including the ten OCOR-DEV-*-requalified-rem0077-5e3eb1761d85 records of this unit.",
+    "script_sha256": "9986fda9d87e2f8bca8347e19253cf2c448bef8eca721569d3d0d475c2521366"
+  },
+  "pre_campaign_gate": {
+    "authority": "PRE-CAMPAIGN-GATE (2026-10-26)",
+    "counts": {
+      "FAIL": 0,
+      "NOT_EXECUTED": 0,
+      "PASS": 27
+    },
+    "head": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+    "note": "Every step is taken from the workflows of this head and run on this head in the unit worktree. The runtime regression itself is the four-lane campaign; the guard aggregate is the mechanical selection of run_state_only_ci_path (reports/tests, not requires_live_stack, with the five script modules ignored): 6080 passed, 2 environment skips, 21 deselected. The two skips are recorded, not counted as PASS. The SDK build uses the locked Node 20.20.2. uv on the host is 0.13.5 while the lock names 0.12.5: the locked 0.12.5 binary of the implementation environment is used for the gate.",
+    "precheck_sha256": "510a05f2a84ad00f943855ec2e1e766c384feff235b4e3c805d125a4ea9e8e5d",
+    "steps": "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/precheck.json and precheck.log"
+  },
+  "preventive_review": {
+    "disposition": "The prereview request is written in this iteration on the committed head; the loop runs the reviewer and the outcome is recorded in the next iteration.",
+    "findings_by_severity": {},
+    "head_sha": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+    "provider": null,
+    "request_id": null,
+    "reserve": null,
+    "reviewer": null,
+    "sha256": null,
+    "verdict": "PENDING"
+  },
+  "provenance_index": [],
+  "qualification": {
+    "campaign": null,
+    "distinct_check": null,
+    "note": "One four-lane campaign on the final HEAD and one distinct check follow the preventive review.",
+    "status": "PENDING"
+  },
+  "raw_output_redactions": [],
+  "repair_cycle": 0,
+  "requalification_paths": [
+    "reports/evidence/G0/OCOR-DEV-0003.requalified-rem0077.json",
+    "reports/evidence/G0/OCOR-DEV-0004.requalified-rem0077.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0077.json",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0077.json",
+    "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0077.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0077.json",
+    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0077.json",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0077.json",
+    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0077.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0077.json"
+  ],
+  "resolved_requalifications": [
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0003.requalified-rem0077.json",
+      "task": "OCOR-DEV-0003"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0004.requalified-rem0077.json",
+      "task": "OCOR-DEV-0004"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0005.requalified-rem0077.json",
+      "task": "OCOR-DEV-0005"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0031.requalified-rem0077.json",
+      "task": "OCOR-DEV-0031"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0049.requalified-rem0077.json",
+      "task": "OCOR-DEV-0049"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0050.requalified-rem0077.json",
+      "task": "OCOR-DEV-0050"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0073.requalified-rem0077.json",
+      "task": "OCOR-DEV-0073"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0075.requalified-rem0077.json",
+      "task": "OCOR-DEV-0075"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0079.requalified-rem0077.json",
+      "task": "OCOR-DEV-0079"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0082.requalified-rem0077.json",
+      "task": "OCOR-DEV-0082"
+    }
+  ],
+  "roles": {
+    "excluded_providers": [
+      "Subquadratic",
+      "OpenAI"
+    ],
+    "implementers": [
+      {
+        "agent": "Codex CLI",
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI"
+      },
+      {
+        "agent": "OpenCode",
+        "model": "subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      }
+    ],
+    "reviewer": null,
+    "verifier": null,
+    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  "self_check": {
+    "cell_scan": {
+      "cells": 5,
+      "cited_tests": [
+        "reports/tests/test_backlog_generator_reality_parity.py",
+        "reports/tests/test_ocor_dev_rem_0077.py::test_generation_rejects_bad_csv_assignments"
+      ],
+      "command": "ocor-runtime/.venv/bin/python ~/.ocor-codex/rem-0077/cell_scan.py <record>",
+      "counts": {
+        "FIXED": 1,
+        "N/A": 1,
+        "PASS": 3
+      },
+      "errors": [],
+      "head": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+      "output_sha256": "b48954922d77bc7049674acc49cbb846c24376be159755f8eeb6e348ba147859",
+      "rows": 1
+    },
+    "functions": {
+      "scripts/build_ocor_development_plan.py": 1
+    },
+    "inventory": "SELF-CHECK-PATH-INVENTORY (2026-11-09). The change set adds evidence data files (ten requalification records, their raw logs and strace traces), updates four evidence manifests, and changes scripts/validate_ocor_development_plan.py only by extending extension_paths with exact literals and one comment. The validator change receives no external data: it only admits named paths, as already recorded for the same file in OCOR-DEV-REM-0076. The records and logs are data consumed by the governed validators; the manifests are data read by validate_runtime_evidence.py. Searches: grep -n of extension_paths, MANIFEST and requalified-rem0077 in the changed paths; ast function counts of the touched test modules are unchanged from the base.",
+    "inventory_header": "0 source functions changed by this unit: 1 validator file with allowlist literals only, 30 evidence data paths, 4 manifests.",
+    "roles_scan": {
+      "compared": 10,
+      "errors": [],
+      "head": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+      "output_sha256": "efa320dd1a148256761653b5225822cb29a3a633af0d83cf90ec20ed533954c9"
+    },
+    "rows": [
+      {
+        "cells": {
+          "finite": "PASS No float is read or converted: the only numeric value is an int parsed from the declared task identifier suffix; a malformed suffix raises the typed ValueError, covered by test_generation_rejects_bad_csv_assignments[malformed].",
+          "normative": "PASS The generated backlog must equal the committed one (parity test) and the sixteen CSV assignments must bind exactly (test_csv_assignments_bind_the_sixteen_generated_tasks).",
+          "resources": "N/A The function opens no process, connection or file: the CSV handle is owned and closed by the caller with a context manager.",
+          "types": "FIXED Class: a resolved mapping that may be absent (dict | None used where a dict is required). by_num.get(number) is now checked for None before use, so an unknown declared task raises the typed ValueError; the pre-existing test [unknown] proves it. declared is always a str from the CSV, so rsplit/int only see str; a non-str cannot reach this path.",
+          "utf8": "PASS The CSV stream is opened as UTF-8 text by csv_implementation_tasks(); the matrix rows are already-decoded JSON. The change adds no decoding; the [absent], [duplicate] and [unknown] cases keep their exact ValueError contract."
+        },
+        "file": "scripts/build_ocor_development_plan.py",
+        "function": "build_tasks",
+        "oracle": "reports/tests/test_backlog_generator_reality_parity.py: the backlog generated in process equals the committed backlog; reports/tests/test_ocor_dev_rem_0077.py::test_generation_rejects_bad_csv_assignments[unknown] is the negative case.",
+        "paths": "The Register rows passed in memory by the caller and the approved CSV read through csv.DictReader; no file is written.",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_backlog_generator_reality_parity.py",
+          "reports/tests/test_ocor_dev_rem_0077.py::test_generation_rejects_bad_csv_assignments"
+        ]
+      }
+    ]
+  },
+  "status": "IN_PROGRESS",
+  "task_id": null,
+  "title": "G7 criteria and the NCP-U14 matrix correction",
+  "unit": "OCOR-DEV-REM-0077",
+  "unit_id": "OCOR-DEV-REM-0077",
+  "verification_request": {
+    "head_sha": null,
+    "request_id": null,
+    "status": "PENDING"
+  },
+  "verification_status": "PENDING_INDEPENDENT_VERIFICATION",
+  "worktree": ".ocor/worktrees/rem-0077-g7-criteria-matrix"
+}

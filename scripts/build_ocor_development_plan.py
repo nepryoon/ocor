@@ -668,9 +668,10 @@ def build_tasks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 number = int(declared.rsplit("-", 1)[1])
             except (IndexError, ValueError):
                 raise ValueError(f"implementation task {declared!r} for {requirement} is malformed") from None
-            target = by_num.get(number)
-            if target is None:
+            resolved = by_num.get(number)
+            if resolved is None:
                 raise ValueError(f"implementation task {declared!r} for {requirement} does not exist")
+            target = resolved
         if requirement not in target["requirement_ids"]:
             target["requirement_ids"].append(requirement)
 
