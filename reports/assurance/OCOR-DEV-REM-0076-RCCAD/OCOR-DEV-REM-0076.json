@@ -73,6 +73,97 @@
       "scope": "from iteration 2: contract, pin delta, shared restoration, guard tests, regression-only requalifications, campaign and record"
     }
   ],
+  "independent_verification": {
+    "commands": [
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "summary": "tutti i digest OK (8 file)"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref origin/main",
+        "exit_code": 0,
+        "summary": "PASS, 84 task, 285 requisiti, 37 PASS, 2 NOT_EXECUTED"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_kind_teardown_observation.py reports/tests/test_rem0034_secret_registry.py",
+        "exit_code": 0,
+        "summary": "128 passed, 1014 subtests passed"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0,
+        "summary": "PASS, 75 task, 0 drift"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+        "exit_code": 0,
+        "summary": "PASS, 1721 input controllati, 0 drift"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0003 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "summary": "PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0005 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "summary": "PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0075 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
+        "exit_code": 0,
+        "summary": "PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_rccad.py",
+        "exit_code": 0,
+        "summary": "PASS_LOCAL_PRECHECK"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+        "exit_code": 0,
+        "summary": "PASS"
+      },
+      {
+        "command": "ruff check reports/tests/test_kind_teardown_observation.py reports/tests/test_rem0034_secret_registry.py scripts/validate_ocor_development_plan.py",
+        "exit_code": 0,
+        "summary": "All checks passed"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m mypy",
+        "exit_code": 0,
+        "summary": "Success: no issues found in 185 source files"
+      }
+    ],
+    "excluded_verifier_vendors": [
+      "Subquadratic",
+      "OpenAI"
+    ],
+    "findings": [],
+    "head_sha": "3448f54f1473aef6aeda81da11fe6ff8fd78d0a3",
+    "implementer_providers": [
+      "OpenAI",
+      "Subquadratic"
+    ],
+    "not_executed": [],
+    "request_id": "OCOR-DEV-REM-0076-3448f54f1473-0",
+    "status": "PERFORMED",
+    "verdict_created_at": "2026-12-19T15:40:00Z",
+    "verdict_file": "~/.ocor-codex/verdicts/OCOR-DEV-REM-0076-3448f54f1473-0.json",
+    "verdict_file_sha256": "aefd2f953d85b18315a1538583507b2791c4f85a508543c17d2495a0665a03e0",
+    "verdict_head_sha": "3448f54f1473aef6aeda81da11fe6ff8fd78d0a3",
+    "verdict_request_id": "OCOR-DEV-REM-0076-3448f54f1473-0",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "agent": "OpenCode",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "independence_limits": "implementatore dichiarato: subq (Subquadratic); fornitore del verifier non dichiarato da OpenCode (opencode-go/beam-contributor); indipendenza presunta dal nome del modello, non provata. Revisore preventivo non letto (PRE-CAMPAIGN-REVIEW escluso dagli input).",
+      "model": "opencode-go/beam-contributor",
+      "process_note": "OpenCode, contesto pulito",
+      "provider_declaration": "NOT_DECLARED_BY_OPENCODE"
+    }
+  },
   "inputs": {
     ".github/workflows/ocor-auto-merge.yml": "508229518e6a3589fcc5f931e6ed05ec36919f1506ff571399a4d0cb950247ed",
     ".github/workflows/ocor-lld-add-alignment.yml": "e834348cb4be92e7908a18799775330da534d8a872d92eeb074d4498cafda7bd",
@@ -353,11 +444,12 @@
     "reviewer": null,
     "verifier": {
       "agent": "OpenCode",
-      "effort": "max",
-      "independence_limits": "Separate process and context. The implementer providers Subquadratic and OpenAI are excluded from the verifier choice. The preventive review was SKIPPED for lack of an available reviewer, so no reviewer provider adds an exclusion.",
-      "model": "kimi-k3.1-pro",
-      "process": "OpenCode, non-interactive, clean context, standard verifier environment of the loop",
-      "provider": "Moonshot AI"
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "independence_limits": "implementatore dichiarato: subq (Subquadratic); fornitore del verifier non dichiarato da OpenCode (opencode-go/beam-contributor); indipendenza presunta dal nome del modello, non provata. Revisore preventivo non letto (PRE-CAMPAIGN-REVIEW escluso dagli input).",
+      "model": "opencode-go/beam-contributor",
+      "process": "OpenCode, contesto pulito",
+      "provider": "NOT_DECLARED_BY_OPENCODE",
+      "provider_declaration": "NOT_DECLARED_BY_OPENCODE"
     }
   },
   "self_check": {
@@ -485,12 +577,17 @@
       "tests": 10
     }
   },
-  "status": "AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "task_id": null,
   "title": "Pin the GitHub Actions and runners reported by S05",
   "unit": "OCOR-DEV-REM-0076",
   "unit_id": "OCOR-DEV-REM-0076",
-  "verification_request": null,
-  "verification_status": null,
+  "verification_request": {
+    "head_sha": "3448f54f1473aef6aeda81da11fe6ff8fd78d0a3",
+    "request_id": "OCOR-DEV-REM-0076-3448f54f1473-0",
+    "status": "CONSUMED",
+    "verdict": "~/.ocor-codex/verdicts/OCOR-DEV-REM-0076-3448f54f1473-0.json"
+  },
+  "verification_status": "GO_FOR_EVIDENCE_SEAL",
   "worktree": ".ocor/worktrees/rem-0076-workflow-pinning"
 }
