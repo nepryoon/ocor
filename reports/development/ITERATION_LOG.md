@@ -22554,3 +22554,32 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   tutti i gate del percorso rapido PASS, compresi i cinque programmi tracciati; suite completa
   NOT_EXECUTED (checkpoint di solo stato, nessuna modifica a codice o test).
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-19T00:18:11Z - REM-0074: integrazione allineata a main, campagna a quattro corsie e nuova verifica richiesta
+
+- Implementatore: OpenCode, modello subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0074, branch governed/ocor-dev-rem-0074-fable52-adoption, HEAD pubblicato
+  5499acec872176f6c61e15ef6b417392b98117c7: allineamento non distruttivo a origin/main 6607b2d9 dopo
+  REM-0074-INTEGRATION-FORK-REFORMULATION (2026-12-17), opzione 1. Riconciliazione della
+  testa corrente di OCOR-DEV-0075 con la lista del contratto di OCOR-DEV-REM-0068: la testa
+  selezionata su main resta e il record del candidato e' fra quelli superati; selection_proof
+  rigenerato. Regressione di 0075 rimisurata sull'HEAD allineato nel record
+  OCOR-DEV-0075-requalified-rem0074-a5a347a782e6 (commit di esecuzione a5a347a7, 315
+  ingressi): sola regressione, nessun credito di requisito.
+- Gate locale all'HEAD 28d9490d9221a9871621df707d64c7f9d632fc20: 62 PASS, 7
+  NOT_EXECUTED. Il passo 0004 execution commit input bindings era stato eseguito sul record
+  superato OCOR-DEV-0004.requalified-rem0081; rieseguito sulla testa corrente
+  OCOR-DEV-0004.requalified-rem0073 passa. Gli altri passi non eseguiti richiedono lo stack
+  reale o la CI e hanno la motivazione nel record.
+- Campagna qualificante a quattro corsie sull'HEAD 28d9490d9221a9871621df707d64c7f9d632fc20: 60189 casi
+  in 3029.973 s, zero errori, zero fallimenti, zero skip, unione esatta,
+  smontaggio delle quattro sandbox senza residui. Tag Fuseki invariati. Alimentazione da rete
+  elettrica all'inizio e alla fine (profilo host: Intel Core Ultra 9 275HX, 24 thread,
+  64199636 KiB di RAM). Controllo distinto: 151 test e
+  1601 sottocasi.
+- Revisione preventiva OCOR-DEV-REM-0074-28d9490d9221-pre: SKIPPED, nessun revisore
+  disponibile fra quelli ammessi.
+- Richiesta di verifica OCOR-DEV-REM-0074-5499acec8721-3 scritta per l'HEAD 5499acec872176f6c61e15ef6b417392b98117c7; il verifier e' assegnato dal
+  loop. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production
+  NO-GO.
