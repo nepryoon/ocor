@@ -1925,6 +1925,7 @@ LIVE_NODE_IDS = (
     _RELAY + "::test_dead_relay_after_start_period_turns_unhealthy_within_bound",
     _RELAY + "::test_red_task_stage_probe_turns_relays_unhealthy_under_cpu_limit",
     _RELAY + "::test_green_probe_keeps_every_relay_healthy_under_cpu_limit",
+    # The Transit module was already live at the base and unregistered there.
     _TRANSIT + "test_concurrent_initialisers_confirm_real_mount_and_keys",
     _TRANSIT + "test_incompatible_existing_key_fails_closed[enc]",
     _TRANSIT + "test_incompatible_existing_key_fails_closed[sign]",
@@ -1932,6 +1933,18 @@ LIVE_NODE_IDS = (
     _TRANSIT + "test_http_400_with_mount_still_absent_is_rejected",
     _TRANSIT + "test_denied_mount_read_is_fatal",
     _TRANSIT + "test_existing_compatible_keys_are_unchanged",
+    # REM-0075 adds the live SPIRE denial module.
+    "reports/tests/test_rem0075_spire_live_denials.py::test_positive_profiles_register_and_fetch[once]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_positive_profiles_register_and_fetch[wait]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[once-zero_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[once-two_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[once-wrong_domain]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[wait-zero_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[wait-two_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_denied_states_stop_at_agent_list[wait-wrong_domain]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[zero_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[two_agents]",
+    "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[wrong_domain]",
 )
 # These IDs are independent of pytest's marker assignment, including parameter IDs.
 TRANSIT_FAST_IDS = {
