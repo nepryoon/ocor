@@ -839,3 +839,37 @@ record ai rispettivi commit di esecuzione. Il campo `results` di
 `artefacts/scan.json` contiene le tre uscite prima del deposito.
 La verifica indipendente è in attesa. E1=0, E2=0, Verified=0,
 runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Iterazione 17, integrazione allineata a main (18-19 dicembre 2026)
+
+L'integrazione riparte dall'HEAD pubblicato `28d9490d9221` dopo il merge non
+distruttivo di `origin/main` `6607b2d91927`, senza rebase, reset o force-push.
+L'implementatore di questa iterazione e' OpenCode, modello
+`subq-savant-1.4-free`, fornitore Subquadratic (`SUBQ-IMPLEMENTATORE`,
+2026-12-16); gli implementatori precedenti restano quelli dei ruoli del record.
+
+- Riconciliazione della testa corrente di OCOR-DEV-0075: `remaining_head` e'
+  la testa che `select_most_recent` seleziona su `origin/main`, con
+  `selection_proof` rigenerato e il record del candidato elencato fra quelli
+  superati. Nessun record sigillato e nessuna voce esistente di manifest
+  riscritta.
+- La riqualifica di regressione sull'HEAD allineato e' il record
+  `OCOR-DEV-0075-requalified-rem0074-a5a347a782e6`, che nomina in
+  `supersedes` la testa selezionata e misura 315 ingressi. Nessun credito di
+  requisito: la campagna di 0075 non si trasferisce.
+- Gate locale all'HEAD `28d9490d9221`: 62 PASS e 7 NOT_EXECUTED. Il passo
+  «0004 execution commit input bindings» era stato eseguito sul record 0004
+  superato (`requalified-rem0081`); sulla testa corrente
+  (`requalified-rem0073`) passa. Gli altri controlli non eseguiti richiedono
+  lo stack reale o la CI e hanno la motivazione nel record.
+- Campagna qualificante a quattro corsie sull'HEAD `28d9490d9221`: 60189 casi
+  in 3029.973 s, zero errori, zero fallimenti, zero skip; unione esatta delle
+  corsie; smontaggio di tutte e quattro le sandbox senza residui sull'host.
+  Fuseki invariato (`ocor/jena-fuseki:6.2.0` e la tag di preservazione hanno
+  lo stesso id). Alimentazione da rete elettrica all'inizio e alla fine.
+- Controllo distinto: 151 test e 1601 sottocasi superati, zero skip.
+- Revisione preventiva `OCOR-DEV-REM-0074-28d9490d9221-pre`: `SKIPPED`,
+  nessun revisore disponibile fra quelli ammessi.
+- La verifica indipendente del nuovo candidato e' richiesta e non ancora
+  eseguita. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production
+  NO-GO.

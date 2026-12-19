@@ -152,6 +152,17 @@
           "GuardBaselineConsolidation.test_the_frozen_chain_reduces_the_baseline_to_9b4d3be_and_7cd5f7a",
           "GuardBaselineConsolidation.test_a_workflow_removed_or_renamed_is_rejected",
           "GuardBaselineConsolidation.test_observer_drift_is_rejected",
+          "normalize_redaction",
+          "normalize_publication",
+          "normalize_finalization",
+          "normalize_boundaries",
+          "normalize_stack_observation",
+          "normalize_campaign_data",
+          "normalize_guard_report",
+          "GuardReportAdmission.test_exact_input_spans_and_unchanged_surroundings",
+          "normalize_supervisor_inputs",
+          "SupervisorInputsAdmission.test_exact_input_spans_and_unchanged_surroundings",
+          "normalize_rem0073_measured_partition",
           "normalize_rem0063_ci_argv_launcher",
           "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
           "Rem0063CiArgvLauncherGuardAdmission.test_the_exact_delta_normalises_to_the_baseline_literal",
@@ -181,7 +192,14 @@
           "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
           "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
           "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
-          "Rem0068GuardAdmission.test_restoring_the_baseline_workflow_fails_the_current_proof"
+          "Rem0068GuardAdmission.test_restoring_the_baseline_workflow_fails_the_current_proof",
+          "CampaignDataAdmission.test_exact_input_parity_delta",
+          "StackObservationAdmission.test_exact_stack_delta",
+          "FinalizationAdmission.test_exact_finalization_delta",
+          "BoundaryAdmission.test_exact_boundary_delta",
+          "Rem0073MeasuredPartitionAdmission.test_only_exact_measured_partition_delta",
+          "PublicationAdmission.test_exact_publication_delta",
+          "RedactionAdmission.test_exact_redaction_delta"
         ],
         "sites": [
           [
@@ -391,28 +409,23 @@
           ],
           [
             "current_baseline_proof",
-            1267,
+            1268,
             "ast.parse col 56"
           ],
           [
             "AlignmentWorkflowAdmission.setUp",
-            1293,
+            1294,
             "Path(__file__).resolve col 21"
           ],
           [
             "AlignmentWorkflowAdmission.setUp",
-            1294,
+            1295,
             "(self.root / self.PATH).read_bytes col 21"
           ],
           [
             "AlignmentWorkflowAdmission.test_only_the_authorised_addition_is_accepted",
-            1312,
+            1313,
             "(self.root / old).read_bytes col 20"
-          ],
-          [
-            "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
-            1331,
-            "subprocess.run col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
@@ -420,19 +433,19 @@
             "subprocess.run col 13"
           ],
           [
+            "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
+            1333,
+            "subprocess.run col 13"
+          ],
+          [
             "AlignmentWorkflowAdmission.test_additional_dangling_workflow_counts_as_set_drift",
-            1356,
+            1357,
             "subprocess.check_output col 23"
           ],
           [
             "AlignmentWorkflowAdmission.test_additional_dangling_workflow_counts_as_set_drift",
-            1362,
+            1363,
             "(self.root / name).read_bytes col 36"
-          ],
-          [
-            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1379,
-            "subprocess.run col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
@@ -441,168 +454,273 @@
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1398,
+            1381,
+            "subprocess.run col 13"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            1399,
             "path.write_text col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1400,
+            1401,
             "subprocess.run col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1403,
+            1404,
             "subprocess.run col 13"
           ],
           [
             "GuardBaselineConsolidation.test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor",
-            1450,
+            1451,
             "Path(__file__).resolve col 16"
           ],
           [
             "GuardBaselineConsolidation.test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor",
-            1452,
+            1453,
             "subprocess.run col 9"
           ],
           [
+            "GuardReportAdmission.test_exact_input_spans_and_unchanged_surroundings",
+            1820,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "GuardReportAdmission.test_exact_input_spans_and_unchanged_surroundings",
+            1820,
+            "Path(__file__).resolve col 17"
+          ],
+          [
+            "SupervisorInputsAdmission.test_exact_input_spans_and_unchanged_surroundings",
+            1874,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "SupervisorInputsAdmission.test_exact_input_spans_and_unchanged_surroundings",
+            1874,
+            "Path(__file__).resolve col 17"
+          ],
+          [
             "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
-            1519,
+            1945,
             "(Path(__file__).resolve().parents[2] / self.CAMPAIGN).read_text col 16"
           ],
           [
             "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
-            1519,
+            1945,
             "Path(__file__).resolve col 17"
           ],
           [
             "Rem0063CiArgvLauncherGuardAdmission.test_every_other_difference_still_fails",
-            1566,
+            2010,
             "Path(__file__).resolve col 23"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_exact_delta_normalises_to_the_baseline_literal",
-            1890,
+            2334,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_exact_delta_normalises_to_the_baseline_literal",
-            1892,
+            2336,
             "(root / path).read_text col 23"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_every_other_difference_still_fails",
-            1901,
+            2345,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_every_other_difference_still_fails",
-            1904,
+            2348,
             "(root / path).read_text col 23"
           ],
           [
             "Rem0066GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
-            1938,
+            2382,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
-            1940,
+            2384,
             "(root / path).read_text col 23"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1953,
+            2397,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1954,
+            2398,
             "(root / '.github/workflows/ocor-delivery-activation.yml').read_text col 20"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1955,
+            2399,
             "(root / '.github/workflows/ocor-rccad.yml').read_text col 17"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1956,
+            2400,
             "(root / '.github/workflows/ocor-validation-closure.yml').read_text col 19"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1986,
+            2430,
             "(root / path).read_text col 43"
           ],
           [
             "Rem0066GuardPosition.test_every_fragment_stands_at_its_declared_offsets",
-            2059,
+            2503,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardPosition.test_every_fragment_stands_at_its_declared_offsets",
-            2064,
+            2508,
             "(root / path).read_text col 55"
           ],
           [
             "Rem0066GuardPosition.test_a_moved_fragment_fails_the_guard",
-            2075,
+            2519,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardPosition.test_a_moved_fragment_fails_the_guard",
-            2078,
+            2522,
             "(root / path).read_text col 20"
           ],
           [
             "Rem0066GuardPosition.test_the_classify_job_moved_before_the_aggregator_fails_the_guard",
-            2092,
+            2536,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardPosition.test_the_classify_job_moved_before_the_aggregator_fails_the_guard",
-            2099,
+            2543,
             "(root / path).read_text col 24"
           ],
           [
             "_rem0066_candidate",
-            2121,
+            2565,
             "Path(__file__).resolve col 12"
           ],
           [
             "_rem0066_candidate",
-            2122,
+            2566,
             "(root / path).read_text col 12"
           ],
           [
             "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
-            2230,
+            2674,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
-            2234,
+            2678,
             "(root / path).read_text col 20"
           ],
           [
             "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
-            2248,
+            2692,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
-            2249,
+            2693,
             "(root / self.TOOLING).read_text col 19"
           ],
           [
             "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
-            2261,
+            2705,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
-            2262,
+            2706,
             "(root / self.TOOLING).read_text col 19"
+          ],
+          [
+            "CampaignDataAdmission.test_exact_input_parity_delta",
+            2745,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "CampaignDataAdmission.test_exact_input_parity_delta",
+            2745,
+            "Path(__file__).resolve col 17"
+          ],
+          [
+            "StackObservationAdmission.test_exact_stack_delta",
+            2760,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "StackObservationAdmission.test_exact_stack_delta",
+            2760,
+            "Path(__file__).resolve col 17"
+          ],
+          [
+            "FinalizationAdmission.test_exact_finalization_delta",
+            2775,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "FinalizationAdmission.test_exact_finalization_delta",
+            2775,
+            "Path(__file__).resolve col 17"
+          ],
+          [
+            "BoundaryAdmission.test_exact_boundary_delta",
+            2790,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "BoundaryAdmission.test_exact_boundary_delta",
+            2790,
+            "Path(__file__).resolve col 17"
+          ],
+          [
+            "Rem0073MeasuredPartitionAdmission.test_only_exact_measured_partition_delta",
+            2805,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_text col 16"
+          ],
+          [
+            "Rem0073MeasuredPartitionAdmission.test_only_exact_measured_partition_delta",
+            2805,
+            "Path(__file__).resolve col 17"
+          ],
+          [
+            "Rem0073MeasuredPartitionAdmission.test_only_exact_measured_partition_delta",
+            2827,
+            "(Path(__file__).resolve().parents[2] / path).read_text col 56"
+          ],
+          [
+            "Rem0073MeasuredPartitionAdmission.test_only_exact_measured_partition_delta",
+            2827,
+            "Path(__file__).resolve col 57"
+          ],
+          [
+            "PublicationAdmission.test_exact_publication_delta",
+            2833,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "PublicationAdmission.test_exact_publication_delta",
+            2833,
+            "Path(__file__).resolve col 17"
+          ],
+          [
+            "RedactionAdmission.test_exact_redaction_delta",
+            2849,
+            "(Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes col 16"
+          ],
+          [
+            "RedactionAdmission.test_exact_redaction_delta",
+            2849,
+            "Path(__file__).resolve col 17"
           ]
         ]
       },
@@ -1614,12 +1732,12 @@
           ],
           [
             "main",
-            2969,
+            3123,
             "report_path.write_text col 5"
           ],
           [
             "main",
-            2978,
+            3132,
             "STATE_PATH.write_text col 5"
           ]
         ]
@@ -1648,6 +1766,15 @@
           "a60f5176de8cd723c802a50858a845a71ec09e443e04f5a77d2b89b3eb180c68"
         ]
       ]
+    },
+    "refresh": {
+      "at_head": "28d9490d9221a9871621df707d64c7f9d632fc20",
+      "files": [
+        "reports/tests/test_kind_teardown_observation.py",
+        "scripts/validate_ocor_development_plan.py"
+      ],
+      "reason": "The aligned head imports from main new functions of these files. Functions that the alignment imports from main have no self-check row because the unit does not change them.",
+      "rows_remapped": 19
     }
   },
   "rows": [
@@ -3247,7 +3374,7 @@
       "function": "current_baseline_proof",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "ast.parse col 56 @ 1267",
+      "paths": "ast.parse col 56 @ 1268",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3267,7 +3394,7 @@
       "function": "AlignmentWorkflowAdmission.setUp",
       "generated": 17,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
-      "paths": "Path(__file__).resolve col 21 @ 1293",
+      "paths": "Path(__file__).resolve col 21 @ 1294",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3288,7 +3415,7 @@
       "function": "AlignmentWorkflowAdmission.setUp",
       "generated": 17,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
-      "paths": "(self.root / self.PATH).read_bytes col 21 @ 1294",
+      "paths": "(self.root / self.PATH).read_bytes col 21 @ 1295",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3309,27 +3436,7 @@
       "function": "AlignmentWorkflowAdmission.test_only_the_authorised_addition_is_accepted",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "(self.root / old).read_bytes col 20 @ 1312",
-      "rereads": true,
-      "tests": [
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
-      ]
-    },
-    {
-      "cells": {
-        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
-        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
-        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
-        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
-        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
-      },
-      "file": "reports/tests/test_kind_teardown_observation.py",
-      "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-      "generated": 15,
-      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "subprocess.run col 13 @ 1379",
+      "paths": "(self.root / old).read_bytes col 20 @ 1313",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3369,7 +3476,7 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "path.write_text col 13 @ 1398",
+      "paths": "subprocess.run col 13 @ 1381",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3389,7 +3496,7 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "subprocess.run col 13 @ 1400",
+      "paths": "path.write_text col 13 @ 1399",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3409,7 +3516,27 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "subprocess.run col 13 @ 1403",
+      "paths": "subprocess.run col 13 @ 1401",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "subprocess.run col 13 @ 1404",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3540,7 +3667,7 @@
       "function": "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
       "generated": 2,
       "oracle": "Indice Git valido per entrambe le forme di sostituzione. Un byte diverso deve raggiungere il confronto delle impronte.",
-      "paths": "subprocess.run col 13 @ 1331",
+      "paths": "subprocess.run col 13 @ 1332",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
@@ -3558,7 +3685,7 @@
       "function": "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
       "generated": 2,
       "oracle": "Indice Git valido per entrambe le forme di sostituzione. Un byte diverso deve raggiungere il confronto delle impronte.",
-      "paths": "subprocess.run col 13 @ 1332",
+      "paths": "subprocess.run col 13 @ 1333",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
@@ -3576,7 +3703,7 @@
       "function": "AlignmentWorkflowAdmission.test_additional_dangling_workflow_counts_as_set_drift",
       "generated": 2,
       "oracle": "La copia con indice autentico passa prima del link e fallisce solo dopo la sua aggiunta.",
-      "paths": "subprocess.check_output col 23 @ 1356",
+      "paths": "subprocess.check_output col 23 @ 1357",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_additional_dangling_workflow_counts_as_set_drift"
@@ -3594,7 +3721,7 @@
       "function": "AlignmentWorkflowAdmission.test_additional_dangling_workflow_counts_as_set_drift",
       "generated": 2,
       "oracle": "La copia con indice autentico passa prima del link e fallisce solo dopo la sua aggiunta.",
-      "paths": "(self.root / name).read_bytes col 36 @ 1362",
+      "paths": "(self.root / name).read_bytes col 36 @ 1363",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_additional_dangling_workflow_counts_as_set_drift"
