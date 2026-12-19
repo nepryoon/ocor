@@ -1,0 +1,496 @@
+{
+  "artifact_digests": {
+    "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/campaign-result.json": "f308179bdccd7bb968da0a365aa8862d690cf8f999afc606f1d23bbb3d9103ab",
+    "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/distinct.log": "35f6410129c1e21b9644ae8f1c06b7e9bd7e04d54f00cb2e0768f35053fe3cfa",
+    "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/precheck.json": "990b67d461618c12997b6b001cb7680b62b209eb796b7ef2a8f3bee45a032aba",
+    "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/precheck.log": "c655a119a2d7dca741a6732292ffd87b213721cc5e6b55f688a2695ada9ef323",
+    "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/suite-rem0076.junit.xml": "ec11e6133fbfb0897cbd69d1d6c07b5f1422fa0f4411dbcc3318a1d69c42b962",
+    "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/suite-rem0076.log": "000a0f79c8b3134ce80ce27eaf83c56a106586ec4a925ba16409d6cc64ef8689"
+  },
+  "authority": "OCOR-DEV-REM-0076-S05-GUARD-ADMISSION (2026-12-13), option 1; FABLE52-ALIGNMENT-GUARD-ENFORCEMENT (2026-12-10) point 4; PERCORSO-G6 (2026-12-10)",
+  "base_sha": "a90ad387a584996df75580ea61c553d5817c790e",
+  "branch": "governed/ocor-dev-rem-0076-workflow-pinning",
+  "commit": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+  "commit_role": "campaign and evidence execution commit; this assurance record is deposited on top of it",
+  "contract": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/README.md",
+  "contract_sha256": "24b6cb52a21b8f24d4567ce4620e943908ffc34ff3a7a5160bd4d24b5e738870",
+  "created_at": "2026-12-19T14:22:17Z",
+  "digest_check": {
+    "authority": "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)",
+    "command": "for every declared input: git show 6524669dd3f1d236d70c813da8aa28db4668f67c:<path> | sha256sum; for every deposited artefact: sha256sum <path>",
+    "output": "RESULT PASS: 12 inputs at the execution commit and 6 deposited artefacts",
+    "record_at": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+    "status": "PASS",
+    "stdout_sha256": "877863e5c35325905c46cf7a7e7e12e5c9bb6e9beacf9800d0ebc028c2fe0266"
+  },
+  "environment": {
+    "archive": "HIT",
+    "bootstrap": "the lane orchestrator provisions four private OCOR sandboxes; every stack bootstrapped in parallel with the versioned profile and typed probes, bootstrap PASS in all four lanes",
+    "cpu": "Intel Core Ultra 9 275HX",
+    "preflight": "PASS: 11 of 11 services READY with typed checks on the host stack; the Fuseki container killed by the OOM killer during the campaign was restarted from the existing unchanged image (id sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1) before the check",
+    "ram_kib": 64199652,
+    "seconds": 3616.475,
+    "services_check_sha256": "ab955dfd58f723d2a3205e3455058bd7a697103d3dbf7f0c89d07045ee614f43",
+    "services_ready": 11,
+    "teardown": "all four lanes PASS; host residue: no container, network, volume or root image",
+    "threads": 24,
+    "tools": [
+      "infra/toolchain.lock.json (Node 20.20.2, uv 0.12.5, TypeScript 7.0.2, ruff 0.13.1)",
+      "ocor-runtime/uv.lock",
+      "infra/services.lock.json"
+    ]
+  },
+  "evidence_fence": {
+    "E1": 0,
+    "E2": 0,
+    "PoC": "NO-GO",
+    "Production": "NO-GO",
+    "Verified": 0,
+    "runtime": "NOT_ESTABLISHED"
+  },
+  "evidence_paths_precheck": {
+    "authority": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
+    "head": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+    "note": "The contract enumerates every evidence path the unit adds and all are exact entries of extension_paths, checked by test_e5_plan_admission_matrix. A first run with one unlisted artefact failed on that path; the artefact was kept outside the repository and the run passed.",
+    "output": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+    "report": "plan validator verdict PASS (37 PASS, 2 NOT_EXECUTED) at this head with every dossier artefact present",
+    "status": "PASS"
+  },
+  "execution_commit": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+  "id": "OCOR-DEV-REM-0076",
+  "implementation_commit": "c2de6863d90f2384989d1f12332a358ed84c118e",
+  "implementers": [
+    {
+      "agent": "Codex CLI",
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "scope": "iteration 1: read-only inventory of the S05 findings, the workflows and the guard modules"
+    },
+    {
+      "agent": "OpenCode",
+      "model": "subq-savant-1.4-free",
+      "provider": "Subquadratic",
+      "scope": "from iteration 2: contract, pin delta, shared restoration, guard tests, regression-only requalifications, campaign and record"
+    }
+  ],
+  "inputs": {
+    ".github/workflows/ocor-auto-merge.yml": "508229518e6a3589fcc5f931e6ed05ec36919f1506ff571399a4d0cb950247ed",
+    ".github/workflows/ocor-lld-add-alignment.yml": "e834348cb4be92e7908a18799775330da534d8a872d92eeb074d4498cafda7bd",
+    ".github/workflows/ocor-poc-ci.yml": "d976be5042156fe0647918b4186d5cd4bdc820b24188744d0442c3b719c3fca8",
+    ".github/workflows/ocor-supply-chain.yml": "38d3c9790ec6566f75d3f756963aacd17d8c6a70898b2368be931439194ac46a",
+    ".github/workflows/ocor-tooling-bootstrap.yml": "4d7544d62fd8c95d1956b08eb43217bd36b5543d7c8e68d108bd3b5d5aac34d9",
+    "infra/services.lock.json": "4d5c6d8a78f712ad25ae3993eacda607f1076198fd49e20158d66333934f8c51",
+    "infra/toolchain.lock.json": "452f08187674b3c1dfcd8b6f3410bc1f152f32abd58f520d3f4ccd09c3ef2931",
+    "ocor-runtime/uv.lock": "85fa84ee6b9a370e7f8ecf4290837432955d42443760acaaea531e5105fbadfb",
+    "reports/planning/OCOR_PLAN_RUN_STATE.json": "f7558cdd601787ea9ba3274b15cbe05416ea2e0f3e1ad85c80895b0356dee69d",
+    "reports/tests/test_kind_teardown_observation.py": "73a780a2f2dc010d54cdbd9467b591899e716b450d499025bd512928c040a28f",
+    "reports/tests/test_rem0034_secret_registry.py": "7b3d9853a022467e827f4e4cd5b0bba43defbd34b9d3a2f74c44f63b0c67588f",
+    "scripts/validate_ocor_development_plan.py": "35d7fb332593be01d5379c096501bb6567f8a7e6b04ebcbc285fda0cb939e0c2"
+  },
+  "limitations": [
+    "The official S05 scan is NOT_EXECUTED: the alignment guard is not on origin/main at the base. The local reproduction of its rule is recorded as such and never called S05.",
+    "The two environment skips of the bare shell (Node 20.20.2 and tsc absent) are not qualifying; they are replaced by the locked-toolchain run after the locked SDK build, which has zero skips."
+  ],
+  "nature": "remediation",
+  "normative_refs": [
+    "FABLE52-ALIGNMENT-GUARD-ENFORCEMENT (2026-12-10) point 4",
+    "OCOR-DEV-REM-0076-S05-GUARD-ADMISSION (2026-12-13) option 1",
+    "REM-0066-CAMPAIGN-GUARD-ADMISSION (2026-10-26) condition a (exact normalisation)"
+  ],
+  "pin_inventory": {
+    "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+    "findings": 0,
+    "heads": 75,
+    "intersections": [],
+    "note": "Entry point E1 reports PASS with 75 validated heads at this branch head, including OCOR-DEV-0003-requalified-rem0076-c2de6863d90f, OCOR-DEV-0005-requalified-rem0076-c2de6863d90f and the selected OCOR-DEV-0075 head.",
+    "script_sha256": "9986fda9d87e2f8bca8347e19253cf2c448bef8eca721569d3d0d475c2521366"
+  },
+  "pre_campaign_gate": {
+    "authority": "PRE-CAMPAIGN-GATE (2026-10-26)",
+    "counts": {
+      "FAIL": 0,
+      "NOT_EXECUTED": 0,
+      "PASS": 27
+    },
+    "head": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+    "note": "Every step was taken from the workflows of this head and run on this head in the unit worktree, with the declared environment: the locked toolchain of infra/toolchain.lock.json (Node 20.20.2, uv 0.12.5, TypeScript 7.0.2, ruff 0.13.1) and the runtime venv with --extra test --extra lint. The SDK build is the npm ci and build step of the delivery workflow. The guard aggregate is the reports/tests selection that validation-closure runs. The runtime campaign itself is the lane campaign recorded in campaign-result.json. No step is NOT_EXECUTED.",
+    "precheck_sha256": "990b67d461618c12997b6b001cb7680b62b209eb796b7ef2a8f3bee45a032aba",
+    "steps": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/precheck.json and precheck.log"
+  },
+  "preventive_review": {
+    "disposition": "No reviewer was available in the rotation or in the reserve; the loop recorded SKIPPED. No finding and no review evidence. Proceeded according to PRE-CAMPAIGN-REVIEW point 3.",
+    "findings_by_severity": {},
+    "head_sha": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+    "provider": null,
+    "request_id": "OCOR-DEV-REM-0076-6524669dd3f1-pre",
+    "reserve": null,
+    "reviewer": null,
+    "sha256": "b98d2f16da3ad77d1709e514af614633d85ed3f4fca3f2839aa0fabe3363152b",
+    "verdict": "SKIPPED"
+  },
+  "provenance_index": [
+    {
+      "deposited_sha256": "f308179bdccd7bb968da0a365aa8862d690cf8f999afc606f1d23bbb3d9103ab",
+      "identical": false,
+      "origin": "~/.ocor-codex/rem-0076/lanes-2/campaign-result.json",
+      "original_sha256": "8da95c9fd009ecc1fa7c008b6fd9d3bb328f41e048c706d0a0f84c5154b38d76",
+      "path": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/campaign-result.json"
+    },
+    {
+      "deposited_sha256": "ec11e6133fbfb0897cbd69d1d6c07b5f1422fa0f4411dbcc3318a1d69c42b962",
+      "identical": true,
+      "origin": "~/.ocor-codex/rem-0076/suite-rem0076.junit.xml",
+      "original_sha256": "ec11e6133fbfb0897cbd69d1d6c07b5f1422fa0f4411dbcc3318a1d69c42b962",
+      "path": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/suite-rem0076.junit.xml"
+    },
+    {
+      "deposited_sha256": "000a0f79c8b3134ce80ce27eaf83c56a106586ec4a925ba16409d6cc64ef8689",
+      "identical": true,
+      "origin": "~/.ocor-codex/rem-0076/suite-rem0076.log",
+      "original_sha256": "000a0f79c8b3134ce80ce27eaf83c56a106586ec4a925ba16409d6cc64ef8689",
+      "path": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/suite-rem0076.log"
+    },
+    {
+      "deposited_sha256": "35f6410129c1e21b9644ae8f1c06b7e9bd7e04d54f00cb2e0768f35053fe3cfa",
+      "identical": true,
+      "origin": "~/.ocor-codex/rem-0076/distinct.log",
+      "original_sha256": "35f6410129c1e21b9644ae8f1c06b7e9bd7e04d54f00cb2e0768f35053fe3cfa",
+      "path": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/distinct.log"
+    },
+    {
+      "deposited_sha256": "990b67d461618c12997b6b001cb7680b62b209eb796b7ef2a8f3bee45a032aba",
+      "identical": true,
+      "origin": "~/.ocor-codex/rem-0076/precheck.json",
+      "original_sha256": "990b67d461618c12997b6b001cb7680b62b209eb796b7ef2a8f3bee45a032aba",
+      "path": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/precheck.json"
+    },
+    {
+      "deposited_sha256": "c655a119a2d7dca741a6732292ffd87b213721cc5e6b55f688a2695ada9ef323",
+      "identical": true,
+      "origin": "~/.ocor-codex/rem-0076/precheck.log",
+      "original_sha256": "c655a119a2d7dca741a6732292ffd87b213721cc5e6b55f688a2695ada9ef323",
+      "path": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/precheck.log"
+    }
+  ],
+  "qualification": {
+    "command": "ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute ~/.ocor-codex/rem-0076/lanes-2 --expected-head 6524669dd3f1d236d70c813da8aa28db4668f67c --tool-bin <locked toolchain> --tool-bin <ruff bin>",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 60189
+    },
+    "decision_margin_seconds": -16.475,
+    "diagnostic_attempts": [
+      {
+        "lanes_run": 0,
+        "qualifying": false,
+        "reason": "environment: the worktree had no .ocor/tools, so no lane started",
+        "work_dir": "~/.ocor-codex/rem-0076/lanes-failed-20261219T1258"
+      },
+      {
+        "counts": null,
+        "duration_seconds": 2863.182,
+        "lanes_run": 4,
+        "qualifying": false,
+        "reason": "environment: mandatory tool ruff was not in the lane PATH, so one collected test failed its precondition and the lanes were stopped; the harness invocation was corrected and the whole campaign rerun from scratch on the same head",
+        "work_dir": "~/.ocor-codex/rem-0076/lanes"
+      }
+    ],
+    "distinct": {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_kind_teardown_observation.py reports/tests/test_rem0034_secret_registry.py",
+      "duration_seconds": 44.12,
+      "execution_commit": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+      "exit_code": 0,
+      "log": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/distinct.log",
+      "log_sha256": "35f6410129c1e21b9644ae8f1c06b7e9bd7e04d54f00cb2e0768f35053fe3cfa",
+      "passed": 128,
+      "skipped": 0,
+      "subtests_passed": 1014
+    },
+    "download_budget": {
+      "note": "The second attempt started only after the anonymous pull window had rolled over to 100 remaining.",
+      "observations": [
+        {
+          "at": "2026-12-19T11:58:00Z",
+          "context": "before campaign attempt 1",
+          "limit": "100;w=3600",
+          "remaining": 100
+        },
+        {
+          "at": "2026-12-19T12:47:30Z",
+          "context": "after campaign attempt 1, which failed on a missing tool and not on pulls",
+          "limit": "100;w=3600",
+          "remaining": 47
+        },
+        {
+          "at": "2026-12-19T13:00:22Z",
+          "context": "before campaign attempt 2",
+          "limit": "100;w=3600",
+          "remaining": 100
+        },
+        {
+          "at": "2026-12-19T14:08:00Z",
+          "context": "after campaign attempt 2 (PASS)",
+          "limit": "100;w=3600",
+          "remaining": 100
+        }
+      ],
+      "threshold_before_full_campaign": 95,
+      "wait_seconds": 780
+    },
+    "duration_seconds": 3616.475,
+    "execution_commit": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+    "host_residue": {
+      "containers": [],
+      "networks": [],
+      "root_image": false,
+      "volumes": []
+    },
+    "lanes_run": 4,
+    "limit_seconds": 5400,
+    "limits": "Local full-suite cap 5400 s (LOCAL-FULL-SUITE-CAP-90); notification over 3600 s; decision request over 5100 s; task suite 45 min; CI part limits unchanged.",
+    "margin_seconds": 1783.525,
+    "mode": "FOUR_LANE",
+    "notification": "The campaign took 3616.475 s, 16.475 s over the 3600 s notification threshold: recorded. It is 1483.525 s under the 5100 s decision threshold, so no decision request is due.",
+    "po_decision_threshold_seconds": 3600,
+    "power_end": {
+      "read_at": "2026-12-19T14:00:46Z",
+      "source": "MAINS"
+    },
+    "power_start": {
+      "read_at": "2026-12-19T13:00:30Z",
+      "source": "MAINS"
+    },
+    "result": "PASS: 60189 cases in FOUR_LANE, exact union, zero skips",
+    "result_sha256_deposited": "f308179bdccd7bb968da0a365aa8862d690cf8f999afc606f1d23bbb3d9103ab",
+    "result_sha256_original": "8da95c9fd009ecc1fa7c008b6fd9d3bb328f41e048c706d0a0f84c5154b38d76",
+    "status": "PASS",
+    "suite": {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=<artefact> <the eight reports/tests guard modules that validation-closure runs>",
+      "duration_seconds": 112.26,
+      "execution_commit": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+      "exit_code": 0,
+      "junit": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/suite-rem0076.junit.xml",
+      "junit_sha256": "ec11e6133fbfb0897cbd69d1d6c07b5f1422fa0f4411dbcc3318a1d69c42b962",
+      "log": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/suite-rem0076.log",
+      "log_sha256": "000a0f79c8b3134ce80ce27eaf83c56a106586ec4a925ba16409d6cc64ef8689",
+      "passed": 2092,
+      "skipped": 0,
+      "subtests_passed": 1014
+    },
+    "teardown": "four lanes PASS",
+    "union": {
+      "collected": 60189,
+      "duplicated": [],
+      "executed": 60189,
+      "lanes": [
+        1271,
+        22174,
+        20935,
+        15809
+      ],
+      "missing": [],
+      "unexpected": []
+    },
+    "valid_attempt": 1
+  },
+  "raw_output_redactions": [
+    {
+      "class": "home path",
+      "deposited_sha256": "f308179bdccd7bb968da0a365aa8862d690cf8f999afc606f1d23bbb3d9103ab",
+      "file": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/artefacts/campaign-result.json",
+      "note": "The deposited copy is not byte-identical to the original run output; the original is kept outside the repository.",
+      "occurrences": 16,
+      "original_sha256": "8da95c9fd009ecc1fa7c008b6fd9d3bb328f41e048c706d0a0f84c5154b38d76",
+      "positions": "every occurrence of the home prefix inside the path strings of the lane provisioning and tool entries",
+      "replacement": "~"
+    }
+  ],
+  "repair_cycle": 0,
+  "requalification_paths": [
+    "reports/evidence/G0/OCOR-DEV-0003.requalified-rem0076.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0076.json",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0076.json"
+  ],
+  "resolved_requalifications": [
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0003.requalified-rem0076.json",
+      "task": "OCOR-DEV-0003"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0005.requalified-rem0076.json",
+      "task": "OCOR-DEV-0005"
+    },
+    {
+      "kind": "regression",
+      "qualifies_requirements": false,
+      "record": "OCOR-DEV-0075.requalified-rem0076.json",
+      "task": "OCOR-DEV-0075"
+    }
+  ],
+  "roles": {
+    "excluded_providers": [
+      "Subquadratic",
+      "OpenAI"
+    ],
+    "implementers": [
+      {
+        "agent": "Codex CLI",
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI"
+      },
+      {
+        "agent": "OpenCode",
+        "model": "subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      }
+    ],
+    "reviewer": null,
+    "verifier": {
+      "agent": "OpenCode",
+      "effort": "max",
+      "independence_limits": "Separate process and context. The implementer providers Subquadratic and OpenAI are excluded from the verifier choice. The preventive review was SKIPPED for lack of an available reviewer, so no reviewer provider adds an exclusion.",
+      "model": "kimi-k3.1-pro",
+      "process": "OpenCode, non-interactive, clean context, standard verifier environment of the loop",
+      "provider": "Moonshot AI"
+    }
+  },
+  "self_check": {
+    "functions": {
+      "reports/tests/test_kind_teardown_observation.py": 155,
+      "reports/tests/test_rem0034_secret_registry.py": 14
+    },
+    "inventory": "SELF-CHECK-PATH-INVENTORY (2026-11-09). AST enumeration of every function of the two changed test modules, and search of read_text, read_bytes, open, subprocess, check_output, Popen and yaml in them. The five workflows are data files, not source: their consumers are the rows of the proofs that read them. scripts/validate_ocor_development_plan.py changes only allowlist literals and comments, so it receives no external data from this change and has zero rows of its own; test_e5_plan_admission_matrix reads it as data. Searches: grep -n of those names in the two modules and in the changed workflows; the function counts come from ast.",
+    "inventory_header": "The function counts include classes methods. 7 source files in the change set: 5 workflow data files, 2 test modules.",
+    "rows": [
+      {
+        "cells": {
+          "finite": "PASS No numeric input, conversion or output: only text and SHA-256 hex digests, compared as exact strings; a numeric anomaly in the text changes the digest and is rejected.",
+          "normative": "N/A It produces no normative record; it only returns pre-pin bytes to the invariance proofs.",
+          "resources": "N/A It opens no process, file, connection or transaction: pure in-memory string work.",
+          "types": "PASS The path is a str module constant at every call site and the membership test against REM0076_PATHS is exact; a non-admitted path returns the text unchanged (matrix not-admitted case). Digests are compared as exact 64-hex strings and a wrong value or count raises AssertionError before any replacement is accepted.",
+          "utf8": "PASS Strict UTF-8: callers pass Path.read_text or subprocess text output, and a non-str value is rejected by isinstance before encode; a decoding error stops the proof closed, never a PASS. The matrix covers the exact pinned text and every mutated class."
+        },
+        "file": "reports/tests/test_kind_teardown_observation.py",
+        "function": "restore_rem0076_pins",
+        "oracle": "The pin table test recomputes the ten digests from the base blobs and the substitution table with hashlib, without the production helper, and compares them with the constants; the constants are data of the decision request.",
+        "paths": "The five pinned workflow texts, passed in memory by the proofs; no file is written.",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_kind_teardown_observation.py::Rem0076PinAdmission::test_e1_restore_matrix",
+          "reports/tests/test_kind_teardown_observation.py::Rem0076PinAdmission::test_the_pin_table_is_recomputed_from_the_base_blobs"
+        ]
+      },
+      {
+        "cells": {
+          "finite": "PASS No numeric conversion: digests are compared as exact hex strings and file bytes are never parsed into numbers.",
+          "normative": "PASS The digests of the governed workflows and of the campaign supervisor are compared with the fixed baseline; any drift fails closed.",
+          "resources": "PASS File reads through Path methods, released immediately; no subprocess in this entry point.",
+          "types": "PASS Paths are str constants of the governed list, a None read is handled before decoding, and digests are compared exactly.",
+          "utf8": "PASS Files are read as bytes and decoded with the strict default UTF-8 decoder; an undecodable workflow stops the proof with an exception, never a PASS. The matrix covers every mutated class of the five admitted paths."
+        },
+        "file": "reports/tests/test_kind_teardown_observation.py",
+        "function": "current_baseline_proof",
+        "oracle": "The fixed bytes of baseline 82b71d0 are the oracle: the proof must reduce the pinned working tree to them exactly.",
+        "paths": "The governed workflow files and the campaign supervisor read from the working tree with Path.read_bytes; the historical side with git show.",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_kind_teardown_observation.py::Rem0076PinAdmission::test_e2_current_proof_matrix",
+          "reports/tests/test_kind_teardown_observation.py::Rem0068GuardAdmission::test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line"
+        ]
+      },
+      {
+        "cells": {
+          "finite": "PASS No numeric conversion: the proof compares text and digests only.",
+          "normative": "PASS The historical comparison is against the fixed baseline revision; any mismatch fails closed.",
+          "resources": "PASS git subprocesses are waited for by check_output; no handle or temporary file is left; failures propagate as errors.",
+          "types": "PASS Overrides are a mapping of str to str compared by exact key; the restored text is checked by two digests before use.",
+          "utf8": "PASS subprocess.check_output with text=True uses the locale strict decoder; a decoding error fails the proof closed; the matrix covers the admitted path and every mutated class."
+        },
+        "file": "reports/tests/test_kind_teardown_observation.py",
+        "function": "observation_only_proof / assert_governed_workflow",
+        "oracle": "The bytes of the baseline revision read with git show are the oracle for the frozen-history proof.",
+        "paths": "Workflow text from the working tree and from git show of the baseline revision; git subprocess outputs.",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_kind_teardown_observation.py::Rem0076PinAdmission::test_e3_frozen_history_matrix"
+        ]
+      },
+      {
+        "cells": {
+          "finite": "PASS No numeric conversion: the literal set holds strings and membership is by string equality; a non-string literal is simply never admitted.",
+          "normative": "PASS The enumerated contract paths must be admitted and any other path rejected.",
+          "resources": "PASS One file read, released immediately; no process or handle.",
+          "types": "PASS The literal set is extracted only from an ast.Assign whose target is the exact name extension_paths; membership is exact string equality, and a mutant and an unrelated dossier path are asserted absent.",
+          "utf8": "PASS Path.read_text uses the strict default UTF-8 decoder; unreadable source fails the test, never a PASS."
+        },
+        "file": "reports/tests/test_kind_teardown_observation.py",
+        "function": "Rem0076PinAdmission::test_e5_plan_admission_matrix",
+        "oracle": "The allowlist entries enumerated by the contract: an admitted path is read from the source literal set, any other path is rejected.",
+        "paths": "scripts/validate_ocor_development_plan.py read with Path.read_text and parsed with ast.",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_kind_teardown_observation.py::Rem0076PinAdmission::test_e5_plan_admission_matrix"
+        ]
+      },
+      {
+        "cells": {
+          "finite": "PASS No numeric conversion: yaml.BaseLoader loads every scalar as text and the documents are compared as text and mappings.",
+          "normative": "PASS The comparison is against the fixed historical revision and every existing assertion is kept.",
+          "resources": "PASS Reads and git subprocesses are bounded by timeout and waited; no temporary file is left.",
+          "types": "PASS Paths and revisions are str constants; the restored text is a str checked against two digests; the YAML documents are mappings compared by key.",
+          "utf8": "PASS Historical YAML and text are read as bytes and decoded strictly by git and Path; the current side is restored only after the pin check. A decoding error fails the test closed."
+        },
+        "file": "reports/tests/test_rem0034_secret_registry.py",
+        "function": "test_non_secret_scanners_patterns_selection_and_size_limit_are_unchanged / test_historical_guard_rejects_every_other_workflow_edit / test_rem0076_pin_matrix_on_the_historical_comparison",
+        "oracle": "The historical YAML and text of 80a97ba are the oracle for the REM-0034 comparisons.",
+        "paths": "Historical YAML and text read with git show and from the working tree; yaml.load with BaseLoader.",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_rem0034_secret_registry.py::test_non_secret_scanners_patterns_selection_and_size_limit_are_unchanged",
+          "reports/tests/test_rem0034_secret_registry.py::test_historical_guard_rejects_every_other_workflow_edit[pattern]",
+          "reports/tests/test_rem0034_secret_registry.py::test_rem0076_pin_matrix_on_the_historical_comparison[C1]",
+          "reports/tests/test_rem0034_secret_registry.py::test_rem0076_pin_matrix_on_the_historical_comparison[C8]"
+        ]
+      }
+    ],
+    "rows_by_file": {
+      "reports/tests/test_kind_teardown_observation.py": 4,
+      "reports/tests/test_rem0034_secret_registry.py": 1
+    },
+    "scan": {
+      "authority": [
+        "SELF-CHECK-CELL-SCAN (2026-11-09)",
+        "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+      ],
+      "cells": {
+        "FIXED": 0,
+        "N/A": 2,
+        "PASS": 23
+      },
+      "command": "python ~/.ocor-codex/rem-0076/scan_record.py reports/assurance/OCOR-DEV-REM-0076-RCCAD/OCOR-DEV-REM-0076.json",
+      "errors": [],
+      "head": "6524669dd3f1d236d70c813da8aa28db4668f67c",
+      "output": "~/.ocor-codex/rem-0076/scan-output.json",
+      "role_checks": 4,
+      "rows": 5,
+      "status": "PASS",
+      "stdout_sha256": "d5a3c269677b9d46d0f5fcbb24b4efe078b6de4dffe44f739fded116e56b0233",
+      "table_sha256": "5a40ff791f9bdfdda2becd84a7ab5ad22bcc3a19e49888e9d2f399dfc0069756",
+      "tests": 10
+    }
+  },
+  "status": "AWAITING_INDEPENDENT_VERIFICATION",
+  "task_id": null,
+  "title": "Pin the GitHub Actions and runners reported by S05",
+  "unit": "OCOR-DEV-REM-0076",
+  "unit_id": "OCOR-DEV-REM-0076",
+  "verification_request": null,
+  "verification_status": null,
+  "worktree": ".ocor/worktrees/rem-0076-workflow-pinning"
+}
